@@ -2,9 +2,9 @@
 
 All notable changes are listed here. The format follows Keep a Changelog. Versions follow Semantic Versioning.
 
-## [0.1.0] - unreleased
+## [0.1.0] - 2026-12-01
 
-Nothing is published yet. This entry lists what exists in the repository and was tested on one Windows 11 Home machine (26H2, build 10.0.26300.9974).
+First prerelease. This entry lists what exists and was tested on one Windows 11 Home machine (26H2, build 10.0.26300.9974).
 
 ### Added
 
@@ -15,6 +15,7 @@ Nothing is published yet. This entry lists what exists in the repository and was
 - Typed errors with `retryable` and `handoffRecommended`.
 - Privacy defaults: no screenshots or typed text stored, logs pruned after 7 days, clipboard never read, local pipe only.
 - `backdesk doctor` host check, and a host isolation detector that counts OS-flagged injected input.
+- One-line installer `scripts/install.ps1`: downloads the release, verifies its SHA-256, installs per user, adds to PATH, runs `doctor`; `-Uninstall` removes it.
 - Packaging script `scripts/package.ps1` (self-contained single-file win-x64 exe, zip, SHA256SUMS.txt).
 - Documentation site generator `scripts/build-docs.py`.
 

@@ -1,10 +1,44 @@
 # Install backdesk and Run backdesk Doctor
 
-backdesk 0.1.0 is not published. For now you build it or use a zip you built yourself. After install, run `backdesk doctor` to check that your machine can create a hidden desktop and capture its windows.
+Install backdesk with one PowerShell line, then run `backdesk doctor` to check that your machine can create a hidden desktop and capture its windows. The installer runs the doctor for you.
 
-## Get the Program
+## One-Line Install
 
-backdesk packages as a self-contained single-file win-x64 exe. The test machine's zip is about 45 MB. No release exists yet, so build it.
+Paste this into PowerShell on Windows x64. No admin rights are needed.
+
+```
+irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1 | iex
+```
+
+The script ([source](https://github.com/pithpusher/backdesk/blob/main/scripts/install.ps1)):
+
+1. Downloads `backdesk-win-x64.zip` and `SHA256SUMS.txt` from the latest GitHub release.
+2. Checks the zip's SHA-256 against `SHA256SUMS.txt` and stops without installing if they differ.
+3. Unpacks `backdesk.exe` into `%LOCALAPPDATA%\Programs\backdesk`.
+4. Adds that folder to your user PATH (not the system PATH).
+5. Runs `backdesk doctor`, then prints the lines that connect Codex and Claude Code.
+
+Open a new terminal afterward so `backdesk` works by name. Run the same line again to update.
+
+Options, passed by running the script as a script block:
+
+```
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1))) -Version v0.1.0 -NoPath
+```
+
+`-Version` picks a release tag, `-InstallDir` picks the folder, `-NoPath` skips the PATH change, `-NoDoctor` skips the doctor, and `-Uninstall` removes the folder and the PATH entry. Session data in `%LOCALAPPDATA%\backdesk` is kept on uninstall.
+
+The exe is not code-signed. Read the script before you run it if you prefer; it is about 90 lines.
+
+## Manual Download
+
+Download `backdesk-win-x64.zip` and `SHA256SUMS.txt` from the [releases page](https://github.com/pithpusher/backdesk/releases). Check the hash, then unzip `backdesk.exe` to a folder you control:
+
+```
+Get-FileHash -Algorithm SHA256 .\backdesk-win-x64.zip
+```
+
+## Build From Source
 
 Requirements: the .NET SDK (10.0.303 was used) on Windows x64.
 
@@ -12,9 +46,9 @@ Requirements: the .NET SDK (10.0.303 was used) on Windows x64.
 powershell -File scripts/package.ps1
 ```
 
-The script publishes the CLI project, zips `backdesk.exe` into `artifacts/backdesk-win-x64.zip`, and writes `artifacts/SHA256SUMS.txt`. The test fixture is never shipped. After a real release exists, check the zip against `SHA256SUMS.txt` before you run it (see [release process](release-process.html)).
+The script publishes a self-contained single-file exe, zips it into `artifacts/backdesk-win-x64.zip` (about 45 MB) and writes `artifacts/SHA256SUMS.txt`. The test fixture is never shipped.
 
-Put `backdesk.exe` in a folder you control. Below, `<path-to>` stands for that folder.
+Below, `<path-to>` stands for the folder that holds `backdesk.exe`. After the one-line install you can type `backdesk` instead.
 
 ## Run the Doctor
 

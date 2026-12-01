@@ -19,7 +19,7 @@
 <nav aria-label="Documentation"><ul><li><a href="index.html">Home</a></li><li><a href="install.html">Install</a></li><li><a href="codex-setup.html">Codex Setup</a></li><li><a href="claude-setup.html">Claude Setup</a></li><li><a href="windows-home.html">Windows Home</a></li><li><a href="isolation-options.html">Isolation Options</a></li><li><a href="permissions-privacy.html">Permissions and Privacy</a></li><li><a href="recovery.html">Recovery</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="examples.html">Examples</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="compare.html">Compare</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="release-process.html" aria-current="page">Release Process</a></li></ul></nav></header>
 <main id="main">
 <h1 id="backdesk-release-process-version-tag-draft-release-checksums">backdesk Release Process: Version, Tag, Draft Release, Checksums</h1>
-<p>A release goes through six steps: bump the version, update the changelog, tag, let CI build a draft release, verify the checksums, then publish by hand. Nothing has been released yet. 0.1.0 is unreleased.</p>
+<p>A release goes through six steps: bump the version, update the changelog, tag, let CI build a draft release, verify the checksums, then publish by hand. 0.1.0 was the first release, published as a prerelease on 2026-12-01.</p>
 <h2 id="before-you-start">Before You Start</h2>
 <ul><li>The <code>main</code> branch passes the unit-test job in CI.</li><li>The <code>desktop-suite</code> job has passed on a self-hosted interactive Windows runner for the commit you will tag. Record the OS build and app versions it ran on. A compatibility claim needs that run (see CONTRIBUTING.md in the repository).</li><li>The <a href="limitations.html">limitations</a> page and the README compatibility table match what was tested.</li></ul>
 <h2 id="steps">Steps</h2>
@@ -31,6 +31,6 @@
 <h2 id="related">Related</h2>
 <p><a href="install.html">Install</a>, <a href="roadmap.html">roadmap</a>, <a href="limitations.html">limitations</a>.</p>
 </main>
-<footer><p>backdesk 0.1.0, unreleased. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. See <a href="limitations.html">limitations</a>.</p></footer>
+<footer><p>backdesk 0.1.0, prerelease. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. See <a href="limitations.html">limitations</a>.</p></footer>
 </body>
 </html>

@@ -8,7 +8,7 @@
 
 *`backdesk view` shows what the agent is doing on its hidden desktop. You can pause it, take over, or stop the session.*
 
-**Status: version 0.1.0, unreleased.** Everything here was tested on one Windows 11 Home machine (26H2, build 10.0.26300.9974). The MCP protocol was exercised with the official MCP C# SDK client and with Codex CLI 0.172.0. Runs from the real Claude clients are pending.
+**Status: version 0.1.0, a prerelease.** Everything here was tested on one Windows 11 Home machine (26H2, build 10.0.26300.9974). The MCP protocol was exercised with the official MCP C# SDK client and with Codex CLI 0.172.0. Runs from the real Claude clients are pending.
 
 ## What It Does
 
@@ -19,17 +19,17 @@
 
 ## Quick Start
 
-1. Build the exe (`powershell -File scripts/package.ps1`; needs the .NET SDK, 10.0.303 was used) and check the machine:
+1. Install. Paste this into PowerShell (Windows x64, no admin rights needed):
 
+```powershell
+irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1 | iex
 ```
-<path-to>\backdesk.exe doctor
-```
 
-On the test machine every check passed and the report said `"supported": "verified"`.
+It downloads the latest release, checks its SHA-256, puts `backdesk.exe` in `%LOCALAPPDATA%\Programs\backdesk`, adds that folder to your user PATH and runs `backdesk doctor`. On the test machine every doctor check passed and the report said `"supported": "verified"`. Other ways to install: [install guide](docs/pages/install.md).
 
-2. Connect an MCP client. The server command is `backdesk mcp`.
-   - Codex: `codex mcp add backdesk -- <path-to>\backdesk.exe mcp`
-   - Claude Code: `claude mcp add --transport stdio backdesk -- <path-to>\backdesk.exe mcp`
+2. Connect an MCP client. The server command is `backdesk mcp`. The installer prints these lines with the full path filled in.
+   - Codex: `codex mcp add backdesk -- backdesk mcp`
+   - Claude Code: `claude mcp add --transport stdio backdesk -- backdesk mcp`
    - Claude Desktop: add it to `claude_desktop_config.json` and restart.
 
    Setup details: [Codex](docs/pages/codex-setup.md), [Claude](docs/pages/claude-setup.md). The Codex setup was run with Codex CLI 0.172.0 (transcript in `bench/results/`). The Claude setups are documented but not yet run with the real clients.

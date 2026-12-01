@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. This project is small and early (0.1.0, unreleased). Keep changes small and say what you tested.
+Thanks for helping. This project is small and early (0.1.0, a prerelease). Keep changes small and say what you tested.
 
 ## Build and test
 

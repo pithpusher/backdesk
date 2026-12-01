@@ -2,7 +2,7 @@
 
 > backdesk is a local Windows worker that lets an MCP client operate desktop apps on a separate hidden desktop while you keep your keyboard, mouse and monitors.
 
-Version 0.1.0, unreleased. Tested on one Windows 11 Home machine. Source: https://github.com/pithpusher/backdesk
+Version 0.1.0, prerelease. Install: irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1 | iex. Tested on one Windows 11 Home machine. Source: https://github.com/pithpusher/backdesk
 
 ## Docs
 

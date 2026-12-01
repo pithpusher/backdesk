@@ -1,6 +1,6 @@
 # backdesk Release Process: Version, Tag, Draft Release, Checksums
 
-A release goes through six steps: bump the version, update the changelog, tag, let CI build a draft release, verify the checksums, then publish by hand. Nothing has been released yet. 0.1.0 is unreleased.
+A release goes through six steps: bump the version, update the changelog, tag, let CI build a draft release, verify the checksums, then publish by hand. 0.1.0 was the first release, published as a prerelease on 2026-12-01.
 
 ## Before You Start
 

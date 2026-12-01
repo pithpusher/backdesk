@@ -2,7 +2,7 @@ https://pithpusher.github.io/backdesk/index.html
 
 # backdesk: Let an AI Agent Use Windows Apps Without Taking Your Screen
 
-backdesk is a local Windows worker. An MCP client such as Codex or Claude Code uses it to operate desktop apps on a separate hidden Win32 desktop, while you keep your own keyboard, mouse and monitors. It is version 0.1.0, unreleased, and Apache-2.0 licensed.
+backdesk is a local Windows worker. An MCP client such as Codex or Claude Code uses it to operate desktop apps on a separate hidden Win32 desktop, while you keep your own keyboard, mouse and monitors. It is version 0.1.0, a prerelease, and Apache-2.0 licensed. Install it with one PowerShell line: see install (https://pithpusher.github.io/backdesk/install.html).
 
 Status. All results on this site come from one Windows 11 Home machine. The MCP protocol was exercised with the official MCP C# SDK client. The same flow from the real Codex CLI and the real Claude Code client has not been run yet. See limitations (https://pithpusher.github.io/backdesk/limitations.html).
 
