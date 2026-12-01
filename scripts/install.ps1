@@ -24,10 +24,20 @@ $repo = 'pithpusher/backdesk'
 function Get-UserPath { [Environment]::GetEnvironmentVariable('Path', 'User') }
 function Set-UserPath([string]$value) { [Environment]::SetEnvironmentVariable('Path', $value, 'User') }
 function Test-OnPath([string]$dir) { (Get-UserPath) -split ';' | Where-Object { $_.TrimEnd('\') -ieq $dir.TrimEnd('\') } }
+# Any running copy (daemon, MCP server, viewer) locks the exe. Ask the daemon to stop, wait up to 5 s, then end what is left.
+function Stop-Backdesk([string]$exe) {
+    if (-not (Test-Path $exe)) { return }
+    & $exe daemon-stop 2>$null | Out-Null
+    $running = { Get-Process backdesk -ErrorAction SilentlyContinue | Where-Object { $_.Path -ieq $exe } }
+    $deadline = (Get-Date).AddSeconds(5)
+    while ((& $running) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 200 }
+    & $running | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Milliseconds 300
+}
 
 if ($Uninstall) {
     $exe = Join-Path $InstallDir 'backdesk.exe'
-    if (Test-Path $exe) { & $exe daemon-stop 2>$null | Out-Null }
+    Stop-Backdesk $exe
     if (Test-Path $InstallDir) { Remove-Item -Recurse -Force $InstallDir }
     if (Test-OnPath $InstallDir) {
         Set-UserPath ((((Get-UserPath) -split ';') | Where-Object { $_ -and $_.TrimEnd('\') -ine $InstallDir.TrimEnd('\') }) -join ';')
@@ -60,7 +70,7 @@ try {
     Write-Host "SHA-256 verified: $actual"
 
     $existing = Join-Path $InstallDir 'backdesk.exe'
-    if (Test-Path $existing) { & $existing daemon-stop 2>$null | Out-Null }  # a running daemon locks the exe
+    Stop-Backdesk $existing
     New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
     Expand-Archive -Path $zip -DestinationPath $InstallDir -Force
     $exe = Join-Path $InstallDir 'backdesk.exe'
