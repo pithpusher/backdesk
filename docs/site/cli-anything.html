@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use backdesk With CLI-Anything: Engine-Level CLIs Plus GUI Automation on Windows</title>
+<meta name="description" content="How backdesk and CLI-Anything fit together: use a CLI-Anything tool when one covers the step, and backdesk for GUI-only steps and apps with no tool. Includes a routing rule for agents.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Use backdesk With CLI-Anything: Engine-Level CLIs Plus GUI Automation on Windows">
+<meta property="og:description" content="How backdesk and CLI-Anything fit together: use a CLI-Anything tool when one covers the step, and backdesk for GUI-only steps and apps with no tool. Includes a routing rule for agents.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://pithpusher.github.io/backdesk/cli-anything.html">
+<meta property="og:url" content="https://pithpusher.github.io/backdesk/cli-anything.html">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="4" width="28" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 28h16M16 22v6" stroke="currentColor" stroke-width="2.5" fill="none"/><rect x="8" y="9" width="9" height="8" fill="currentColor"/></svg><span>backdesk</span></a>
+<nav aria-label="Documentation"><ul><li><a href="index.html">Home</a></li><li><a href="install.html">Install</a></li><li><a href="codex-setup.html">Codex Setup</a></li><li><a href="claude-setup.html">Claude Setup</a></li><li><a href="windows-home.html">Windows Home</a></li><li><a href="isolation-options.html">Isolation Options</a></li><li><a href="permissions-privacy.html">Permissions and Privacy</a></li><li><a href="recovery.html">Recovery</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="examples.html">Examples</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="compare.html">Compare</a></li><li><a href="cli-anything.html" aria-current="page">With CLI-Anything</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="release-process.html">Release Process</a></li></ul></nav></header>
+<main id="main">
+<h1 id="use-backdesk-with-cli-anything">Use backdesk With CLI-Anything</h1>
+<p>backdesk and <a href="https://github.com/HKUDS/CLI-Anything">CLI-Anything</a> solve different halves of the same problem, so an agent can use both. CLI-Anything gives an app a command-line tool that calls the app&#x27;s engine directly, with no window. backdesk drives the app&#x27;s real windows on a hidden Windows desktop. Use the CLI-Anything tool when one exists and covers the step. Use backdesk for everything else.</p>
+<p>This page was written from CLI-Anything&#x27;s README and harness guide. The combination below has not been run as a test.</p>
+<h2 id="how-they-differ">How They Differ</h2>
+<div class="tablewrap"><table><thead><tr><th scope="col"></th><th scope="col">CLI-Anything</th><th scope="col">backdesk</th></tr></thead><tbody><tr><td>How it works</td><td>A Python CLI per app that calls the app&#x27;s backend (for example LibreOffice in headless mode)</td><td>Posted window messages and UI Automation calls to the real app windows, on a hidden desktop</td></tr><tr><td>Apps covered</td><td>Apps with a published tool in its catalog, or with source code to build one from</td><td>Any Windows desktop app that accepts posted input, including closed-source apps</td></tr><tr><td>Good at</td><td>Fast, repeatable steps with exact output</td><td>Dialogs, GUI-only steps, apps with no API, checking what the app shows</td></tr><tr><td>Limits</td><td>Covers only what each tool exposes</td><td>Slower; apps that read raw input or poll key state may not respond (<a href="limitations.html">limitations</a>)</td></tr><tr><td>Platform</td><td>Python 3.10 or later, several operating systems</td><td>Windows x64</td></tr><tr><td>License</td><td>Apache-2.0</td><td>Apache-2.0</td></tr></tbody></table></div>
+<h2 id="routing-rule-for-agents">Routing Rule for Agents</h2>
+<p>Put these lines in your agent&#x27;s instructions (<code>AGENTS.md</code> for Codex, <code>CLAUDE.md</code> or a rules file for Claude Code):</p>
+<pre><code>Desktop apps: CLI-Anything first, backdesk for the GUI.
+1. If a CLI-Anything tool exists for the app and covers the step, use it.
+2. Otherwise use the backdesk MCP tools on a hidden desktop.
+3. After a CLI-Anything step, use backdesk observe only when the result must be seen on screen.
+4. Never drive the user&#x27;s own desktop. On background_input_unavailable, hand off to the user.
+5. Check the outcome on disk or in the app, not only the tool&#x27;s reply.</code></pre>
+<h2 id="set-up-both">Set up Both</h2>
+<ol><li>Install backdesk with the one-line installer on the <a href="install.html">install page</a>, then connect it to <a href="codex-setup.html">Codex</a> or <a href="claude-setup.html">Claude</a>.</li><li>Install the CLI-Anything hub and the tools for the apps you use, as its README describes:</li></ol>
+<pre><code>pip install cli-anything-hub
+cli-hub install &lt;app&gt;</code></pre>
+<h2 id="example-split">Example Split</h2>
+<p>Filling a LibreOffice Calc sheet and saving it as CSV:</p>
+<ul><li>With a CLI-Anything tool for LibreOffice: create and edit the document through the tool, then check the saved file on disk. backdesk is not needed.</li><li>Without one: launch Calc in a backdesk session, type the rows, confirm keeping the CSV format in the &quot;Non-standard file format&quot; dialog, then check the file on disk. This is the <a href="examples.html">LibreOffice example</a> that was run.</li><li>Mixed: build the file with the CLI tool, then open it in a backdesk session and <code>observe</code> it when a person or a later step needs to see how it renders.</li></ul>
+<h2 id="related">Related</h2>
+<p><a href="compare.html">Compare</a>, <a href="examples.html">examples</a>, <a href="limitations.html">limitations</a>.</p>
+</main>
+<footer><p>backdesk 0.1.0, prerelease. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. See <a href="limitations.html">limitations</a>.</p></footer>
+</body>
+</html>

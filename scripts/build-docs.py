@@ -48,6 +48,8 @@ PAGES = [
      "What backdesk cannot do today: input limits, apps that may not respond, elevated windows, untested Windows editions, and the list of things not yet run."),
     ("compare", "Compare", "backdesk Compared With Other Windows Computer-Use Projects",
      "Reported complaints about computer use on Windows mapped to requirements and tests, and a neutral feature table for six other projects, with their claims labelled as theirs."),
+    ("cli-anything", "With CLI-Anything", "Use backdesk With CLI-Anything: Engine-Level CLIs Plus GUI Automation on Windows",
+     "How backdesk and CLI-Anything fit together: use a CLI-Anything tool when one covers the step, and backdesk for GUI-only steps and apps with no tool. Includes a routing rule for agents."),
     ("roadmap", "Roadmap", "backdesk Roadmap: Planned Features That Are Not Built",
      "Follow-on features after the first verified release, each with the benefit, prerequisites and a test. None of them is built."),
     ("release-process", "Release Process", "backdesk Release Process: Version, Tag, Draft Release, Checksums",

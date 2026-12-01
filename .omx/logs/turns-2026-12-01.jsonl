@@ -1,0 +1,1 @@
+{"timestamp":"2026-12-01T12:43:22.267Z","type":"agent-turn-complete","thread_id":"01a231a1-4a04-73f0-a0fc-0b2daa15201e","turn_id":"01a231a1-517c-7a20-906a-498c2efecae8","input_preview":"Call the backdesk MCP tool named doctor once. Reply with only the value of its 'supported' field.","output_preview":"verified"}

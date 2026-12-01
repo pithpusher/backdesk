@@ -137,6 +137,10 @@ Yes. `backdesk view` opens a window with a live frame of the agent desktop, the 
 
 Many computer-use tools send input to the desktop you are using, so you cannot use the PC at the same time; OpenAI's docs say Codex computer use on Windows "runs on the active desktop". backdesk never calls `SendInput`, `mouse_event`, `keybd_event` or `SetCursorPos`. A comparison with six other projects is on the [compare page](docs/pages/compare.md).
 
+### Does backdesk work with CLI-Anything?
+
+Yes, they complement each other. CLI-Anything gives an app a command-line tool that calls its engine with no window; backdesk drives the real windows. Use the CLI-Anything tool when one covers the step, and backdesk for dialogs, GUI-only steps and apps with no tool. The [CLI-Anything page](docs/pages/cli-anything.md) has a routing rule to paste into your agent's instructions. The combination has not been run as a test.
+
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
