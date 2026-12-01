@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest something backdesk should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the work, not the solution. Name the app if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What happens today
+      description: What you tried, and the receipt or error if there was one.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+  - type: textarea
+    id: test
+    attributes:
+      label: How would we know it works?
+      description: A check someone could run. See the roadmap page for examples.

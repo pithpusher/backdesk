@@ -1,0 +1,9 @@
+﻿{
+    "found_select_button":  true,
+    "root_children":  [
+                          "Character Map"
+                      ],
+    "error":  "Exception calling \"GetCurrentPattern\" with \"1\" argument(s): \"Unsupported Pattern.\"",
+    "descendant_count":  13,
+    "found_window":  true
+}

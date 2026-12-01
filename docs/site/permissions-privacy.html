@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>backdesk permissions, leases, data retention and takeover</title>
+<meta name="description" content="How backdesk authorizes apps, how input leases work, what is stored and for how long, why isolation is not a sandbox, and how takeover works.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="backdesk permissions, leases, data retention and takeover">
+<meta property="og:description" content="How backdesk authorizes apps, how input leases work, what is stored and for how long, why isolation is not a sandbox, and how takeover works.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://example.invalid/backdesk/permissions-privacy.html">
+<meta property="og:url" content="https://example.invalid/backdesk/permissions-privacy.html">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="4" width="28" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 28h16M16 22v6" stroke="currentColor" stroke-width="2.5" fill="none"/><rect x="8" y="9" width="9" height="8" fill="currentColor"/></svg><span>backdesk</span></a>
+<nav aria-label="Documentation"><ul><li><a href="index.html">Home</a></li><li><a href="install.html">Install</a></li><li><a href="codex-setup.html">Codex setup</a></li><li><a href="claude-setup.html">Claude setup</a></li><li><a href="windows-home.html">Windows Home</a></li><li><a href="isolation-options.html">Isolation options</a></li><li><a href="permissions-privacy.html" aria-current="page">Permissions and privacy</a></li><li><a href="recovery.html">Recovery</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="examples.html">Examples</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="compare.html">Compare</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="release-process.html">Release process</a></li></ul></nav></header>
+<main id="main">
+<h1 id="backdesk-permissions-leases-data-retention-and-takeover">backdesk permissions, leases, data retention and takeover</h1>
+<p>backdesk denies everything that the session spec does not list, lets one connection at a time hold the input lease, and stores almost nothing by default. Desktop isolation is not a security sandbox: apps run as your Windows user with your files and network.</p>
+<h2 id="authorization-model">Authorization model</h2>
+<p>The session spec is declared up front in <code>session_start</code>. There is no prompt in the middle of a task, so there is no prompt that can time out on a session nobody is watching. Reported prompt problems in other tools are listed on the <a href="compare.html">compare page</a>.</p>
+<ul><li><code>allowedApps</code>: executables <code>app_launch</code> may start. Entries must be absolute paths. Bare names and relative paths are rejected.</li><li><code>readableFolders</code> and <code>writableFolders</code>: used only by <code>wait_for</code> with <code>file_exists</code>. They are <strong>not enforced</strong> on launched apps, which run with your file access.</li><li>A launch outside the list is refused. The error code for it is <code>app_not_allowed</code>. A human refusing a handoff returns <code>permission_denied</code>. No answer in time returns <code>approval_timeout</code>. These are three separate errors.</li></ul>
+<p>Example spec (<code>examples/policy/session-spec.json</code>):</p>
+<pre><code>{
+  &quot;allowedApps&quot;: [&quot;C:\\Windows\\System32\\notepad.exe&quot;, &quot;C:\\Program Files\\YourApp\\your-app.exe&quot;],
+  &quot;readableFolders&quot;: [&quot;&lt;path-to&gt;\\inputs&quot;],
+  &quot;writableFolders&quot;: [&quot;&lt;path-to&gt;\\outputs&quot;],
+  &quot;saveCaptures&quot;: false,
+  &quot;logText&quot;: false,
+  &quot;idleSeconds&quot;: 15,
+  &quot;ttlSeconds&quot;: 300,
+  &quot;observationTtlSeconds&quot;: 30,
+  &quot;settleMs&quot;: 150,
+  &quot;accessibility&quot;: &quot;auto&quot;
+}</code></pre>
+<h2 id="leases">Leases</h2>
+<p>Input operations need a lease from <code>lease_acquire</code>. A lease belongs to the connection that took it. It is released after <code>idleSeconds</code> without input (default 15) and ends at <code>ttlSeconds</code> (default 300). <code>lease_release</code> frees it early and releases any held input first. Two MCP clients in separate sessions cannot act on each other&#x27;s session or lease. This is tested.</p>
+<p>Read-only operations such as <code>observe</code> and <code>wait_for</code> do not need a lease.</p>
+<h2 id="what-is-stored">What is stored</h2>
+<div class="tablewrap"><table><thead><tr><th scope="col">Item</th><th scope="col">Default</th></tr></thead><tbody><tr><td>Screenshots</td><td>not saved (<code>saveCaptures</code> is false)</td></tr><tr><td>Typed text</td><td>logged as a length, not the text (<code>logText</code> is false)</td></tr><tr><td>Logs and action journal</td><td>local, under <code>%LOCALAPPDATA%\backdesk</code>, pruned after 7 days</td></tr><tr><td>Clipboard</td><td>never read</td></tr><tr><td>Remote access</td><td>none: the daemon listens on a local named pipe for the current user; remote clients are denied</td></tr></tbody></table></div>
+<p>The daemon captures nothing unless a client asks. Idle use is on the <a href="benchmarks.html">benchmarks page</a>.</p>
+<h2 id="isolation-is-not-a-sandbox">Isolation is not a sandbox</h2>
+<p>Launched apps share your Windows account, files and network. Human-only operations (<code>takeover</code>, <code>handback</code>, <code>handoff_decline</code>, <code>takeover_end</code>) can be called by any local process of the same user through the CLI. Elevated (administrator) windows cannot be driven. backdesk fails closed when the input desktop cannot be read, for example while the PC is locked or a UAC prompt is showing.</p>
+<h2 id="handoff-and-takeover">Handoff and takeover</h2>
+<p><code>handoff_request</code> asks a human to take over, for example for a sign-in or a payment. The lease is released and input returns <code>human_in_control</code> until the human hands back.</p>
+<p><code>takeover</code> shows the agent desktop on your screen with a guard bar: a return button, the hotkey Ctrl+Alt+Backspace, a timeout (default 120 s) and two watchdogs. **Takeover is experimental. The real desktop switch was run once on the test machine (3 s, ended by <code>takeover_end</code>). The return button, the hotkey, the timeout path and both watchdogs have only run in dry-run, and the viewer window only through <code>--snapshot</code>.** A human can also watch with <code>backdesk view</code>.</p>
+<h2 id="related">Related</h2>
+<p><a href="api.html">API</a>, <a href="recovery.html">recovery</a>, <a href="limitations.html">limitations</a>.</p>
+</main>
+<footer><p>backdesk 0.1.0, unreleased. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. See <a href="limitations.html">limitations</a>.</p></footer>
+</body>
+</html>

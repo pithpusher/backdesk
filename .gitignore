@@ -1,0 +1,11 @@
+bin/
+obj/
+artifacts/
+_work/
+TestResults/
+*.user
+.vs/
+__pycache__/
+# local run data, never committed
+.backdesk/
+.claude/

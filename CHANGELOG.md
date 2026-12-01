@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes are listed here. The format follows Keep a Changelog. Versions follow Semantic Versioning.
+
+## [0.1.0] - unreleased
+
+Nothing is published yet. This entry lists what exists in the repository and was tested on one Windows 11 Home machine (26H2, build 10.0.26300.9974).
+
+### Added
+
+- Local daemon, CLI and stdio MCP server (`backdesk daemon`, `doctor`, `ops`, `call`, `mcp`, `view`, `takeover`).
+- Hidden-desktop backend: sessions on a separate Win32 desktop, apps started inside a job object, window capture, posted-message input and Win32 or UI Automation control calls.
+- Operations: sessions, leases, `app_launch`, `observe`, `wait_for`, `click`, `double_click`, `scroll`, `type_text`, `key`, `drag`, `invoke`, `set_text`, `window_list`, `recover_report`, and human handoff and takeover operations.
+- Receipts for input operations with route, target, what was dispatched, what changed and what was not verified.
+- Typed errors with `retryable` and `handoffRecommended`.
+- Privacy defaults: no screenshots or typed text stored, logs pruned after 7 days, clipboard never read, local pipe only.
+- `backdesk doctor` host check, and a host isolation detector that counts OS-flagged injected input.
+- Packaging script `scripts/package.ps1` (self-contained single-file win-x64 exe, zip, SHA256SUMS.txt).
+- Documentation site generator `scripts/build-docs.py`.
+
+### Tested
+
+- Build: 0 warnings, 0 errors. `dotnet format --verify-no-changes` clean.
+- Unit tests: 70 passed. Desktop tests: 49 passed, 1 skipped (the real takeover switch).
+- Host isolation run, 100 mixed operations: 0 injected keyboard events, 0 injected mouse events, host foreground unchanged.
+- MCP end to end with the official MCP C# SDK client.
+- 7-Zip File Manager 25.01 and LibreOffice Calc 25.8.2.2 scripts.
+
+### Known limits
+
+- Real Codex and Claude client runs are pending.
+- Takeover is experimental: the real switch is exercised only in dry-run.
+- Not tested: other Windows editions, ARM64, mixed-DPI, negative monitor coordinates, browsers, Electron, WinUI, games.
+- Not built: VM worker, RDP child-session backend, macOS, Linux.
+- Desktop isolation is not a security sandbox.
+
+See `docs/pages/limitations.md`.

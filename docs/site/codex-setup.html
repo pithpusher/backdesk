@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use Codex with a background Windows desktop over MCP</title>
+<meta name="description" content="Register backdesk as a stdio MCP server in the Codex config file or with codex mcp add. Status of the real Codex client run is stated on the page.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Use Codex with a background Windows desktop over MCP">
+<meta property="og:description" content="Register backdesk as a stdio MCP server in the Codex config file or with codex mcp add. Status of the real Codex client run is stated on the page.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://example.invalid/backdesk/codex-setup.html">
+<meta property="og:url" content="https://example.invalid/backdesk/codex-setup.html">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="4" width="28" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 28h16M16 22v6" stroke="currentColor" stroke-width="2.5" fill="none"/><rect x="8" y="9" width="9" height="8" fill="currentColor"/></svg><span>backdesk</span></a>
+<nav aria-label="Documentation"><ul><li><a href="index.html">Home</a></li><li><a href="install.html">Install</a></li><li><a href="codex-setup.html" aria-current="page">Codex setup</a></li><li><a href="claude-setup.html">Claude setup</a></li><li><a href="windows-home.html">Windows Home</a></li><li><a href="isolation-options.html">Isolation options</a></li><li><a href="permissions-privacy.html">Permissions and privacy</a></li><li><a href="recovery.html">Recovery</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="examples.html">Examples</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="compare.html">Compare</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="release-process.html">Release process</a></li></ul></nav></header>
+<main id="main">
+<h1 id="use-codex-with-a-background-windows-desktop-over-mcp">Use Codex with a background Windows desktop over MCP</h1>
+<p>Register backdesk as a stdio MCP server in the Codex config, then Codex can call backdesk&#x27;s operations. The MCP protocol was verified with the official MCP C# SDK client. A run with the real Codex CLI is pending, so this page is setup only and has no Codex transcript.</p>
+<h2 id="why-use-it">Why use it</h2>
+<p>Codex&#x27;s own computer use on Windows works on the active desktop, according to the OpenAI documentation: &quot;On Windows, Computer Use runs on the active desktop.&quot; It may move the pointer, type and bring a window to the foreground. Source: <a href="https://developers.openai.com/codex/app/computer-use">Codex computer use</a>. backdesk runs apps on a separate hidden desktop and does not touch your pointer or foreground window. See <a href="isolation-options.html">isolation options</a>.</p>
+<h2 id="configure">Configure</h2>
+<p>Codex reads <code>~/.codex/config.toml</code>, or a project <code>.codex/config.toml</code> in a trusted project. Source: <a href="https://developers.openai.com/codex/mcp">Codex MCP</a>. Add:</p>
+<pre><code>[mcp_servers.backdesk]
+command = &#x27;&lt;path-to&gt;\backdesk.exe&#x27;
+args = [&quot;mcp&quot;]</code></pre>
+<p>Or from a terminal:</p>
+<pre><code>codex mcp add backdesk -- &lt;path-to&gt;\backdesk.exe mcp</code></pre>
+<p><code>&lt;path-to&gt;</code> is the folder where you put <code>backdesk.exe</code> (<a href="install.html">install</a>). A copy of the config is in <code>examples/codex/config.toml</code>.</p>
+<h2 id="check-it">Check it</h2>
+<ol><li>Run <code>backdesk doctor</code> first.</li><li>Start Codex and list its MCP servers. <code>backdesk</code> should be listed.</li><li>Ask for a small task in an app you allowed, for example the fixture form on the <a href="examples.html">examples page</a>.</li></ol>
+<p>Steps 2 and 3 have not been run with the real Codex CLI. The attempt on the test machine was blocked by client-side setup: Codex CLI 0.118.0 could not parse the global config there.</p>
+<h2 id="what-the-agent-must-do">What the agent must do</h2>
+<p>The agent calls <code>session_start</code> with <code>allowedApps</code> as full paths, takes a lease with <code>lease_acquire</code>, launches the app with <code>app_launch</code>, then uses <code>observe</code>, <code>click</code>, <code>type_text</code>, <code>key</code> and the other operations. Anything not listed in the session spec is denied. See the <a href="api.html">API page</a> and <a href="permissions-privacy.html">permissions and privacy</a>.</p>
+<h2 id="related">Related</h2>
+<p><a href="claude-setup.html">Claude setup</a>, <a href="recovery.html">recovery</a>, <a href="limitations.html">limitations</a>.</p>
+</main>
+<footer><p>backdesk 0.1.0, unreleased. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. See <a href="limitations.html">limitations</a>.</p></footer>
+</body>
+</html>

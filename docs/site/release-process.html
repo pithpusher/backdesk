@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>backdesk release process: version, tag, draft release, checksums</title>
+<meta name="description" content="The steps from a version bump to a published release: changelog, tag, CI draft release, checksum verification, publish.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="backdesk release process: version, tag, draft release, checksums">
+<meta property="og:description" content="The steps from a version bump to a published release: changelog, tag, CI draft release, checksum verification, publish.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://example.invalid/backdesk/release-process.html">
+<meta property="og:url" content="https://example.invalid/backdesk/release-process.html">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="4" width="28" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 28h16M16 22v6" stroke="currentColor" stroke-width="2.5" fill="none"/><rect x="8" y="9" width="9" height="8" fill="currentColor"/></svg><span>backdesk</span></a>
+<nav aria-label="Documentation"><ul><li><a href="index.html">Home</a></li><li><a href="install.html">Install</a></li><li><a href="codex-setup.html">Codex setup</a></li><li><a href="claude-setup.html">Claude setup</a></li><li><a href="windows-home.html">Windows Home</a></li><li><a href="isolation-options.html">Isolation options</a></li><li><a href="permissions-privacy.html">Permissions and privacy</a></li><li><a href="recovery.html">Recovery</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="examples.html">Examples</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="compare.html">Compare</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="release-process.html" aria-current="page">Release process</a></li></ul></nav></header>
+<main id="main">
+<h1 id="backdesk-release-process-version-tag-draft-release-checksums">backdesk release process: version, tag, draft release, checksums</h1>
+<p>A release goes through six steps: bump the version, update the changelog, tag, let CI build a draft release, verify the checksums, then publish by hand. Nothing has been released yet. 0.1.0 is unreleased.</p>
+<h2 id="before-you-start">Before you start</h2>
+<ul><li>The <code>main</code> branch passes the unit-test job in CI.</li><li>The <code>desktop-suite</code> job has passed on a self-hosted interactive Windows runner for the commit you will tag. Record the OS build and app versions it ran on. A compatibility claim needs that run (see CONTRIBUTING.md in the repository).</li><li>The <a href="limitations.html">limitations</a> page and the README compatibility table match what was tested.</li></ul>
+<h2 id="steps">Steps</h2>
+<ol><li><strong>Bump the version.</strong> Set it in the project files and in the docs footer text. Keep the number the same everywhere.</li><li><strong>Update CHANGELOG.md.</strong> Move the &quot;Unreleased&quot; entries under the new version and date. List only what was done and tested.</li><li><strong>Commit and tag.</strong> Commit the changes, then create an annotated tag named <code>v&lt;version&gt;</code>, for example <code>v0.1.0</code>, and push it.</li><li><strong>Let CI build a draft release.</strong> The tag triggers the release job. It runs <code>scripts/package.ps1</code>, which publishes a self-contained single-file win-x64 exe and writes <code>backdesk-win-x64.zip</code> and <code>SHA256SUMS.txt</code>. The job attaches both to a draft GitHub release.</li><li><strong>Verify the checksums.</strong> Download the zip and <code>SHA256SUMS.txt</code> from the draft. Compute the SHA-256 of the zip and compare it with the line in <code>SHA256SUMS.txt</code>. Unzip and check the exe&#x27;s hash against its line as well.</li></ol>
+<pre><code>Get-FileHash -Algorithm SHA256 .\backdesk-win-x64.zip</code></pre>
+<ol start="6"><li><strong>Publish.</strong> Review the release notes against the changelog, then publish the draft by hand. CI never publishes.</li></ol>
+<h2 id="after-publishing">After publishing</h2>
+<ul><li>Rebuild the docs with the real <code>BASE_URL</code> (see docs/README.md) and publish the site.</li><li>Open the next &quot;Unreleased&quot; section in CHANGELOG.md.</li></ul>
+<h2 id="related">Related</h2>
+<p><a href="install.html">Install</a>, <a href="roadmap.html">roadmap</a>, <a href="limitations.html">limitations</a>.</p>
+</main>
+<footer><p>backdesk 0.1.0, unreleased. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. See <a href="limitations.html">limitations</a>.</p></footer>
+</body>
+</html>

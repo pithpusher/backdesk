@@ -1,0 +1,13 @@
+# Takes effect only when served from a host root. See docs/README.md.
+User-agent: *
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+# GPTBot is OpenAI's training crawler. Owner's choice: uncomment one of the next two lines.
+# User-agent: GPTBot
+# Allow: /
+# Disallow: /
+
+Sitemap: https://example.invalid/backdesk/sitemap.xml

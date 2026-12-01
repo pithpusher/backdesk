@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "backdesk": {
+      "type": "stdio",
+      "command": "<path-to>\\backdesk.exe",
+      "args": ["mcp"]
+    }
+  }
+}

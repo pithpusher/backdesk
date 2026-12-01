@@ -1,0 +1,4 @@
+# Codex: add backdesk as a stdio MCP server (~/.codex/config.toml). Replace the placeholder path.
+[mcp_servers.backdesk]
+command = '<path-to>\backdesk.exe'
+args = ["mcp"]

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>backdesk limitations and untested configurations</title>
+<meta name="description" content="What backdesk cannot do today: input limits, apps that may not respond, elevated windows, untested Windows editions, and the list of things not yet run.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="backdesk limitations and untested configurations">
+<meta property="og:description" content="What backdesk cannot do today: input limits, apps that may not respond, elevated windows, untested Windows editions, and the list of things not yet run.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://example.invalid/backdesk/limitations.html">
+<meta property="og:url" content="https://example.invalid/backdesk/limitations.html">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="4" width="28" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 28h16M16 22v6" stroke="currentColor" stroke-width="2.5" fill="none"/><rect x="8" y="9" width="9" height="8" fill="currentColor"/></svg><span>backdesk</span></a>
+<nav aria-label="Documentation"><ul><li><a href="index.html">Home</a></li><li><a href="install.html">Install</a></li><li><a href="codex-setup.html">Codex setup</a></li><li><a href="claude-setup.html">Claude setup</a></li><li><a href="windows-home.html">Windows Home</a></li><li><a href="isolation-options.html">Isolation options</a></li><li><a href="permissions-privacy.html">Permissions and privacy</a></li><li><a href="recovery.html">Recovery</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="examples.html">Examples</a></li><li><a href="limitations.html" aria-current="page">Limitations</a></li><li><a href="compare.html">Compare</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="release-process.html">Release process</a></li></ul></nav></header>
+<main id="main">
+<h1 id="backdesk-limitations-and-untested-configurations">backdesk limitations and untested configurations</h1>
+<p>backdesk 0.1.0 has been tested on one Windows 11 Home machine. It delivers input as posted messages and control calls, not as hardware input, so some apps will not respond. Elevated windows cannot be driven. This page lists what is known not to work and what has not been tried.</p>
+<h2 id="tested-on-one-machine">Tested on one machine</h2>
+<p>All results come from one Windows 11 Home 26H2 PC, build 10.0.26300.9974, with two 1920x1080 monitors at 96 DPI. See <a href="benchmarks.html">benchmarks</a>. Real Codex and Claude client runs are pending: the MCP protocol was verified with the official MCP C# SDK client only (list tools, session, launch, observe with image, fill, save, verify the file on disk, cancel during a drag).</p>
+<h2 id="how-input-works-and-where-it-stops">How input works, and where it stops</h2>
+<ul><li>Input is delivered as posted window messages and Win32 or UI Automation control calls to windows on the agent desktop. It is not hardware-level input.</li><li>backdesk never calls <code>SendInput</code>, <code>mouse_event</code>, <code>keybd_event</code> or <code>SetCursorPos</code>. <code>SendInput</code> from the hidden desktop is rejected by Windows on the test machine (it returns 0, error 5).</li><li>Apps that read raw input or poll physical key state (games, some Chromium, Electron and WinUI apps) may not respond.</li><li>A posted click on a standard Win32 popup menu closes it without choosing. The click returns <code>unsupported</code>. Keyboard selection works.</li><li>UI Automation <code>Invoke</code> blocks while a modal window it opened is up, so button windows use a posted <code>BM_CLICK</code> instead.</li><li>Controls served only by the MSAA proxy return <code>unsupported</code>.</li><li>If an action cannot be delivered in the background, the result is an error (<code>unsupported</code>, <code>background_input_unavailable</code>, or a handoff). It never falls back to your desktop.</li></ul>
+<h2 id="security-and-safety-limits">Security and safety limits</h2>
+<ul><li>Desktop isolation is not a security sandbox. Apps run as the same Windows user with the same files and network. See <a href="permissions-privacy.html">permissions and privacy</a>.</li><li>Human-only operations (<code>takeover</code>, <code>handback</code>) can be called by any local process of the same user through the CLI.</li><li>Elevated (administrator) windows cannot be driven.</li><li>backdesk fails closed when the input desktop cannot be read, for example when the PC is locked or a UAC prompt is showing.</li><li>Takeover is experimental. The real desktop switch was run once on the test machine (3 s, ended by <code>takeover_end</code>, input desktop back on <code>Default</code>). The return button, the hotkey, the timeout path and both watchdogs have only run in dry-run. The viewer window was only tested through <code>--snapshot</code>.</li></ul>
+<h2 id="app-specific-limits-seen">App-specific limits seen</h2>
+<ul><li>LibreOffice: Enter does not confirm the custom-drawn &quot;Non-standard file format&quot; dialog. A click by coordinates does. Its buttons are missing from the accessibility tree.</li><li>LibreOffice: twice, no window appeared for over 60 s while other test suites ran at the same time. Not reproduced since. Cause unknown.</li></ul>
+<h2 id="untested">Untested</h2>
+<div class="tablewrap"><table><thead><tr><th scope="col">Configuration or app</th><th scope="col">Status</th></tr></thead><tbody><tr><td>Windows 11 Pro, Enterprise, Education</td><td>untested</td></tr><tr><td>Windows 10, Windows Server</td><td>untested</td></tr><tr><td>ARM64</td><td>untested</td></tr><tr><td>Mixed-DPI monitors</td><td>untested</td></tr><tr><td>Monitors at negative coordinates</td><td>untested (windows at negative desktop coordinates and DPI-awareness modes were tested on the hidden desktop only)</td></tr><tr><td>Blender, Obsidian</td><td>untested</td></tr><tr><td>Browsers, Electron and Chromium apps</td><td>untested</td></tr><tr><td>WinUI and UWP apps</td><td>untested</td></tr><tr><td>Games</td><td>untested</td></tr><tr><td>Real Codex CLI run</td><td>pending</td></tr><tr><td>Real Claude Code and Claude Desktop run</td><td>pending</td></tr></tbody></table></div>
+<h2 id="not-built">Not built</h2>
+<ul><li>VM or second-machine worker.</li><li>RDP child-session backend (Windows Home cannot host Remote Desktop).</li><li>macOS and Linux. The core interfaces are OS-neutral, but no backend exists.</li></ul>
+<p>Everything on the <a href="roadmap.html">roadmap</a> is also not built.</p>
+<h2 id="related">Related</h2>
+<p><a href="recovery.html">Recovery</a>, <a href="isolation-options.html">isolation options</a>, <a href="windows-home.html">Windows Home</a>.</p>
+</main>
+<footer><p>backdesk 0.1.0, unreleased. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. See <a href="limitations.html">limitations</a>.</p></footer>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>backdesk benchmarks: method, hardware, latency and host isolation run</title>
+<meta name="description" content="One measured run on one Windows 11 Home machine: method, sample sizes, latency percentiles, host isolation counters, idle use. No competitor comparison was run.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="backdesk benchmarks: method, hardware, latency and host isolation run">
+<meta property="og:description" content="One measured run on one Windows 11 Home machine: method, sample sizes, latency percentiles, host isolation counters, idle use. No competitor comparison was run.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://example.invalid/backdesk/benchmarks.html">
+<meta property="og:url" content="https://example.invalid/backdesk/benchmarks.html">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="4" width="28" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 28h16M16 22v6" stroke="currentColor" stroke-width="2.5" fill="none"/><rect x="8" y="9" width="9" height="8" fill="currentColor"/></svg><span>backdesk</span></a>
+<nav aria-label="Documentation"><ul><li><a href="index.html">Home</a></li><li><a href="install.html">Install</a></li><li><a href="codex-setup.html">Codex setup</a></li><li><a href="claude-setup.html">Claude setup</a></li><li><a href="windows-home.html">Windows Home</a></li><li><a href="isolation-options.html">Isolation options</a></li><li><a href="permissions-privacy.html">Permissions and privacy</a></li><li><a href="recovery.html">Recovery</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html" aria-current="page">Benchmarks</a></li><li><a href="examples.html">Examples</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="compare.html">Compare</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="release-process.html">Release process</a></li></ul></nav></header>
+<main id="main">
+<h1 id="backdesk-benchmarks-method-hardware-latency-and-host-isolation-run">backdesk benchmarks: method, hardware, latency and host isolation run</h1>
+<p>One host isolation run was measured on one machine: 100 mixed operations against a test form, with a sentinel counting input events that the OS flags as injected. It found 0 injected keyboard events, 0 injected mouse events and no change to the host foreground window. No competitor comparison was run.</p>
+<h2 id="machine">Machine</h2>
+<div class="tablewrap"><table><thead><tr><th scope="col">Item</th><th scope="col">Value</th></tr></thead><tbody><tr><td>OS</td><td>Windows 11 Home 26H2, build 10.0.26300.9974 (Insider-channel build), x64</td></tr><tr><td>CPU and memory</td><td>AMD Ryzen 7 5800X (8 cores), 32 GB RAM</td></tr><tr><td>Display</td><td>two 1920x1080 monitors at 96 DPI, both at non-negative coordinates</td></tr><tr><td>Toolchain</td><td>.NET SDK 10.0.303; self-contained single-file win-x64 exe</td></tr></tbody></table></div>
+<h2 id="method">Method</h2>
+<ul><li>Workload: the fixture form app (a test app in this repository, not shipped) on a hidden desktop. The run mixes seven operations: <code>observe</code>, <code>click</code>, <code>type_text</code>, <code>key</code>, <code>scroll</code>, <code>set_text</code> and <code>drag</code>.</li><li>A host-side sentinel window counted OS-flagged injected keyboard and mouse events, messages it received, minimized-state changes of host windows, and changes of the host foreground window, while the operations ran.</li><li>Latency is measured per operation. Every input operation includes a 150 ms settle delay before the &quot;after&quot; frame hash, so input latencies have a floor near 150 ms.</li><li>Raw samples are in <code>artifacts/bench/isolation-run.json</code>. Run on 2026-11-23.</li></ul>
+<h2 id="results-host-isolation">Results: host isolation</h2>
+<div class="tablewrap"><table><thead><tr><th scope="col">Counter</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Operations</td><td>100</td></tr><tr><td>Injected keyboard events seen by the sentinel</td><td>0</td></tr><tr><td>Injected mouse events seen by the sentinel</td><td>0</td></tr><tr><td>Messages to the sentinel window</td><td>0</td></tr><tr><td>Host windows whose minimized state changed</td><td>0</td></tr><tr><td>Host foreground changed</td><td>no</td></tr><tr><td>Injected events counted after each operation type</td><td>0 for all seven</td></tr></tbody></table></div>
+<h2 id="results-latency-milliseconds">Results: latency (milliseconds)</h2>
+<div class="tablewrap"><table><thead><tr><th scope="col">Operation</th><th scope="col">Samples</th><th scope="col">p50</th><th scope="col">p95</th></tr></thead><tbody><tr><td>all operations</td><td>100</td><td>222.5</td><td>2206.8</td></tr><tr><td><code>observe</code></td><td>15</td><td>18.2</td><td>77.8</td></tr><tr><td><code>click</code></td><td>15</td><td>194.5</td><td>223.4</td></tr><tr><td><code>type_text</code></td><td>14</td><td>269.9</td><td>295.8</td></tr><tr><td><code>key</code></td><td>14</td><td>222.5</td><td>237.2</td></tr><tr><td><code>scroll</code></td><td>14</td><td>193.7</td><td>212.5</td></tr><tr><td><code>drag</code></td><td>14</td><td>250.3</td><td>303.6</td></tr><tr><td><code>set_text</code></td><td>14</td><td>2204.0</td><td>2217.1</td></tr></tbody></table></div>
+<p><code>set_text</code> goes through UI Automation and takes about 2.2 s each time. That is what drives the overall p95. With 14 or 15 samples per operation, the p95 sits near the largest sample and is not a stable estimate. Treat these as one measurement, not a guarantee.</p>
+<h2 id="idle-use">Idle use</h2>
+<p>A daemon with one open session and one app, no viewer, over 60 seconds: 78 ms of CPU (0.13% of one core), 39.5 MB working set, 11 threads. The daemon captures nothing unless a client asks.</p>
+<h2 id="a-leak-the-detector-found">A leak the detector found</h2>
+<p>During development the detector found a real leak: UI Automation <code>SetValue</code> called from a thread on your own desktop injected 2 keyboard events per call into the host. backdesk now runs UI Automation <code>set_text</code> and <code>invoke</code> on a thread joined to the agent desktop, and the later count was 0. This is why the detector exists. See <a href="recovery.html">recovery</a> for other tested behavior.</p>
+<h2 id="other-results-on-the-same-machine">Other results on the same machine</h2>
+<ul><li>Build with warnings as errors: 0 warnings, 0 errors. <code>dotnet format --verify-no-changes</code> clean.</li><li>Unit tests: 70 passed. Desktop integration tests on a real hidden desktop: 49 passed, 1 skipped (the real takeover switch).</li><li>Core line coverage reported by the builder at milestone 1: 82.6%. It was not measured again.</li></ul>
+<h2 id="not-measured">Not measured</h2>
+<ul><li>Pass rate. The run file records latencies and isolation counters. It has no field for operation failures, so no pass rate is claimed here.</li><li>Unresolved failures: the LibreOffice Calc window that did not appear for over 60 s, twice, while other suites ran. Not reproduced since, cause unknown (<a href="limitations.html">limitations</a>).</li><li>Any other machine, edition, DPI setup or monitor layout.</li><li>Competitor comparison: none was run. The six projects on the <a href="compare.html">compare page</a> were read, not executed, and their published numbers (for example one project&#x27;s 1,536-operation run) are their authors&#x27; claims that were not reproduced. A fair comparison would need the same workload, the same hardware and each project installed and run, and that was not done.</li></ul>
+<h2 id="related">Related</h2>
+<p><a href="limitations.html">Limitations</a>, <a href="examples.html">examples</a>, <a href="compare.html">compare</a>.</p>
+</main>
+<footer><p>backdesk 0.1.0, unreleased. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. See <a href="limitations.html">limitations</a>.</p></footer>
+</body>
+</html>

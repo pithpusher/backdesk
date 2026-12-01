@@ -1,0 +1,58 @@
+# backdesk limitations and untested configurations
+
+backdesk 0.1.0 has been tested on one Windows 11 Home machine. It delivers input as posted messages and control calls, not as hardware input, so some apps will not respond. Elevated windows cannot be driven. This page lists what is known not to work and what has not been tried.
+
+## Tested on one machine
+
+All results come from one Windows 11 Home 26H2 PC, build 10.0.26300.9974, with two 1920x1080 monitors at 96 DPI. See [benchmarks](benchmarks.html). Real Codex and Claude client runs are pending: the MCP protocol was verified with the official MCP C# SDK client only (list tools, session, launch, observe with image, fill, save, verify the file on disk, cancel during a drag).
+
+## How input works, and where it stops
+
+- Input is delivered as posted window messages and Win32 or UI Automation control calls to windows on the agent desktop. It is not hardware-level input.
+- backdesk never calls `SendInput`, `mouse_event`, `keybd_event` or `SetCursorPos`. `SendInput` from the hidden desktop is rejected by Windows on the test machine (it returns 0, error 5).
+- Apps that read raw input or poll physical key state (games, some Chromium, Electron and WinUI apps) may not respond.
+- A posted click on a standard Win32 popup menu closes it without choosing. The click returns `unsupported`. Keyboard selection works.
+- UI Automation `Invoke` blocks while a modal window it opened is up, so button windows use a posted `BM_CLICK` instead.
+- Controls served only by the MSAA proxy return `unsupported`.
+- If an action cannot be delivered in the background, the result is an error (`unsupported`, `background_input_unavailable`, or a handoff). It never falls back to your desktop.
+
+## Security and safety limits
+
+- Desktop isolation is not a security sandbox. Apps run as the same Windows user with the same files and network. See [permissions and privacy](permissions-privacy.html).
+- Human-only operations (`takeover`, `handback`) can be called by any local process of the same user through the CLI.
+- Elevated (administrator) windows cannot be driven.
+- backdesk fails closed when the input desktop cannot be read, for example when the PC is locked or a UAC prompt is showing.
+- Takeover is experimental. The real desktop switch was run once on the test machine (3 s, ended by `takeover_end`, input desktop back on `Default`). The return button, the hotkey, the timeout path and both watchdogs have only run in dry-run. The viewer window was only tested through `--snapshot`.
+
+## App-specific limits seen
+
+- LibreOffice: Enter does not confirm the custom-drawn "Non-standard file format" dialog. A click by coordinates does. Its buttons are missing from the accessibility tree.
+- LibreOffice: twice, no window appeared for over 60 s while other test suites ran at the same time. Not reproduced since. Cause unknown.
+
+## Untested
+
+| Configuration or app | Status |
+|---|---|
+| Windows 11 Pro, Enterprise, Education | untested |
+| Windows 10, Windows Server | untested |
+| ARM64 | untested |
+| Mixed-DPI monitors | untested |
+| Monitors at negative coordinates | untested (windows at negative desktop coordinates and DPI-awareness modes were tested on the hidden desktop only) |
+| Blender, Obsidian | untested |
+| Browsers, Electron and Chromium apps | untested |
+| WinUI and UWP apps | untested |
+| Games | untested |
+| Real Codex CLI run | pending |
+| Real Claude Code and Claude Desktop run | pending |
+
+## Not built
+
+- VM or second-machine worker.
+- RDP child-session backend (Windows Home cannot host Remote Desktop).
+- macOS and Linux. The core interfaces are OS-neutral, but no backend exists.
+
+Everything on the [roadmap](roadmap.html) is also not built.
+
+## Related
+
+[Recovery](recovery.html), [isolation options](isolation-options.html), [Windows Home](windows-home.html).

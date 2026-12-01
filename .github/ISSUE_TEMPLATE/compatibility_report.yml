@@ -1,0 +1,55 @@
+name: Compatibility report
+description: Tell us what you tested, working or not
+labels: [compatibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A status moves from "untested" to "verified" only with a run on record. Say exactly what you ran.
+        Remove personal data before you paste.
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Worked
+        - Partly worked
+        - Did not work
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `backdesk doctor`
+      render: json
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows edition, build and CPU architecture
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: App and version
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How you ran it
+      options:
+        - Desktop test suite
+        - Script or CLI calls
+        - MCP client (name the client and version below)
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What you did and what happened
+      description: Operations used, receipts or errors for any that failed, monitor layout and DPI.
+    validations:
+      required: true

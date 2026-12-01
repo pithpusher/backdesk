@@ -1,0 +1,12 @@
+{
+  "allowedApps": ["C:\\Windows\\System32\\notepad.exe", "C:\\Program Files\\YourApp\\your-app.exe"],
+  "readableFolders": ["C:\\Users\\you\\backdesk\\inputs"],
+  "writableFolders": ["C:\\Users\\you\\backdesk\\outputs"],
+  "saveCaptures": false,
+  "logText": false,
+  "idleSeconds": 15,
+  "ttlSeconds": 300,
+  "observationTtlSeconds": 30,
+  "settleMs": 150,
+  "accessibility": "auto"
+}
