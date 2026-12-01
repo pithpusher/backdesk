@@ -52,6 +52,9 @@ public sealed record SessionInfo(
 
     public JsonObject? LastReceipt { get; init; }
 
+    /// <summary>Recent receipt summaries, oldest first: operation, route, at, target, frameChanged, and x/y when given.</summary>
+    public JsonArray? Recent { get; init; }
+
     public JsonObject? Takeover { get; init; }
 
     public string? LastTakeoverEnd { get; init; }

@@ -28,7 +28,8 @@ Nothing is published yet. This entry lists what exists in the repository and was
 
 ### Known limits
 
-- Real Codex and Claude client runs are pending.
+- Viewer redesign: dark theme, follows new sessions, fits to the agent's windows, marks the last click, shows the last 30 actions, confirms Take Over and Stop Session. Session info now includes `recent` (last 30 receipt summaries with the action's coordinates and agent id).
+- Codex CLI 0.172.0 completed the fixture form workflow over MCP. Real Claude client runs are pending.
 - Takeover is experimental: the real switch is exercised only in dry-run.
 - Not tested: other Windows editions, ARM64, mixed-DPI, negative monitor coordinates, browsers, Electron, WinUI, games.
 - Not built: VM worker, RDP child-session backend, macOS, Linux.

@@ -4,7 +4,7 @@ backdesk 0.1.0 has been tested on one Windows 11 Home machine. It delivers input
 
 ## Tested on one machine
 
-All results come from one Windows 11 Home 26H2 PC, build 10.0.26300.9974, with two 1920x1080 monitors at 96 DPI. See [benchmarks](benchmarks.html). Real Codex and Claude client runs are pending: the MCP protocol was verified with the official MCP C# SDK client only (list tools, session, launch, observe with image, fill, save, verify the file on disk, cancel during a drag).
+All results come from one Windows 11 Home 26H2 PC, build 10.0.26300.9974, with two 1920x1080 monitors at 96 DPI. See [benchmarks](benchmarks.html). Codex CLI 0.172.0 completed the fixture form once. Real Claude client runs are pending. The MCP protocol was also verified with the official MCP C# SDK client (list tools, session, launch, observe with image, fill, save, verify the file on disk, cancel during a drag).
 
 ## How input works, and where it stops
 
@@ -22,7 +22,7 @@ All results come from one Windows 11 Home 26H2 PC, build 10.0.26300.9974, with t
 - Human-only operations (`takeover`, `handback`) can be called by any local process of the same user through the CLI.
 - Elevated (administrator) windows cannot be driven.
 - backdesk fails closed when the input desktop cannot be read, for example when the PC is locked or a UAC prompt is showing.
-- Takeover is experimental. The real desktop switch was run once on the test machine (3 s, ended by `takeover_end`, input desktop back on `Default`). The return button, the hotkey, the timeout path and both watchdogs have only run in dry-run. The viewer window was only tested through `--snapshot`.
+- Takeover is experimental. The real desktop switch was run once on the test machine (3 s, ended by `takeover_end`, input desktop back on `Default`). The return button, the hotkey, the timeout path and both watchdogs have only run in dry-run. The viewer window was checked by hand with a scripted session; no automated test covers its UI.
 
 ## App-specific limits seen
 
@@ -42,7 +42,7 @@ All results come from one Windows 11 Home 26H2 PC, build 10.0.26300.9974, with t
 | Browsers, Electron and Chromium apps | untested |
 | WinUI and UWP apps | untested |
 | Games | untested |
-| Real Codex CLI run | pending |
+| Real Codex CLI run | verified once, Codex CLI 0.172.0, fixture form |
 | Real Claude Code and Claude Desktop run | pending |
 
 ## Not built

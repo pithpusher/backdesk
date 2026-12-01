@@ -25,6 +25,11 @@ internal sealed class SessionRecord(SessionHandle handle, SessionSpec spec, Date
 
     public JsonObject? LastReceipt { get; set; }
 
+    /// <summary>The last <see cref="RecentMax"/> receipt summaries, oldest first (in memory only; for the viewer).</summary>
+    public List<JsonObject> Recent { get; } = [];
+
+    public const int RecentMax = 30;
+
     public TakeoverRun? Takeover { get; set; }
 
     /// <summary>Completes after a takeover ended and the state was restored.</summary>
@@ -160,9 +165,18 @@ public sealed class Broker : IAsyncDisposable
             Reason = s.Reason,
             ActiveWindow = windows.FirstOrDefault(),
             LastReceipt = s.LastReceipt?.DeepClone().AsObject(),
+            Recent = RecentCopy(s),
             Takeover = takeover,
             LastTakeoverEnd = s.LastTakeoverEnd,
         };
+    }
+
+    private static JsonArray RecentCopy(SessionRecord s)
+    {
+        lock (s.Recent)
+        {
+            return [.. s.Recent.Select(r => (JsonNode)r.DeepClone())];
+        }
     }
 
     internal async Task StopSessionAsync(string id)

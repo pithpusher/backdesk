@@ -49,11 +49,23 @@ The daemon captures nothing unless a client asks. Idle use is on the [benchmarks
 
 Launched apps share your Windows account, files and network. Human-only operations (`takeover`, `handback`, `handoff_decline`, `takeover_end`) can be called by any local process of the same user through the CLI. Elevated (administrator) windows cannot be driven. backdesk fails closed when the input desktop cannot be read, for example while the PC is locked or a UAC prompt is showing.
 
+## Watch the agent
+
+Run `backdesk view` to open a window that shows what the agent is doing on its desktop. With no session id it follows the newest session and picks up the next one when it ends; `backdesk view <sessionId>` pins one session. It shows:
+
+- the agent's windows, zoomed to fit (the Fit to Apps button switches to the whole desktop), refreshed 2 times a second (`--fps` changes it)
+- a ring where the last click, scroll or drag landed
+- a status (Agent Working, Idle, Paused, Needs You, You Have Control, Session Ended) and which agent holds input
+- the last 30 actions with their target and how long ago
+- Pause, Take Over, Hand Back and Stop Session buttons; Take Over and Stop Session ask first
+
+The viewer reads frames only while it is open. Nothing it shows is saved. It was checked on the test machine with a scripted session; it has not been tested with a screen reader.
+
 ## Handoff and takeover
 
 `handoff_request` asks a human to take over, for example for a sign-in or a payment. The lease is released and input returns `human_in_control` until the human hands back.
 
-`takeover` shows the agent desktop on your screen with a guard bar: a return button, the hotkey Ctrl+Alt+Backspace, a timeout (default 120 s) and two watchdogs. **Takeover is experimental. The real desktop switch was run once on the test machine (3 s, ended by `takeover_end`). The return button, the hotkey, the timeout path and both watchdogs have only run in dry-run, and the viewer window only through `--snapshot`.** A human can also watch with `backdesk view`.
+`takeover` shows the agent desktop on your screen with a guard bar: a return button, the hotkey Ctrl+Alt+Backspace, a timeout (default 120 s) and two watchdogs. **Takeover is experimental. The real desktop switch was run once on the test machine (3 s, ended by `takeover_end`). The return button, the hotkey, the timeout path and both watchdogs have only run in dry-run.** A human can also watch with `backdesk view`.
 
 ## Related
 

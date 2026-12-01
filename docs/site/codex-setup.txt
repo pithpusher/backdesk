@@ -2,7 +2,7 @@ https://example.invalid/backdesk/codex-setup.html
 
 # Use Codex with a background Windows desktop over MCP
 
-Register backdesk as a stdio MCP server in the Codex config, then Codex can call backdesk's operations. The MCP protocol was verified with the official MCP C# SDK client. A run with the real Codex CLI is pending, so this page is setup only and has no Codex transcript.
+Register backdesk as a stdio MCP server in the Codex config, then Codex can call backdesk's operations. This was run with Codex CLI 0.172.0 on the test machine: Codex filled and saved the fixture form in 50 s through 17 backdesk calls. The transcript is in `bench/results/2026-11-30-codex-cli-form-demo.md`.
 
 ## Why use it
 
@@ -26,13 +26,24 @@ codex mcp add backdesk -- <path-to>\backdesk.exe mcp
 
 `<path-to>` is the folder where you put `backdesk.exe` (install (https://example.invalid/backdesk/install.html)). A copy of the config is in `examples/codex/config.toml`.
 
+## Allow the tools
+
+If your Codex config has `approval_policy = "never"`, Codex rejects every backdesk call with "MCP tool call requires approval, but approval policy is never". Pre-approve each agent tool you want:
+
+```
+[mcp_servers.backdesk.tools.session_start]
+approval_mode = "approve"
+```
+
+`examples/codex/config.toml` lists all 19 agent tools. Human-only operations (takeover, handback) are not MCP tools. For a single run you can pass the same settings on the command line: `codex exec -c 'mcp_servers.backdesk.tools.observe.approval_mode="approve"' ...`.
+
 ## Check it
 
 1. Run `backdesk doctor` first.
 2. Start Codex and list its MCP servers. `backdesk` should be listed.
 3. Ask for a small task in an app you allowed, for example the fixture form on the examples page (https://example.invalid/backdesk/examples.html).
 
-Steps 2 and 3 have not been run with the real Codex CLI. The attempt on the test machine was blocked by client-side setup: Codex CLI 0.118.0 could not parse the global config there.
+Steps 1 to 3 were run on the test machine with Codex CLI 0.172.0. Codex CLI 0.118.0 could not parse that machine's config; updating the CLI fixed it.
 
 ## What the agent must do
 

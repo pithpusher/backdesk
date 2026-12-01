@@ -26,7 +26,9 @@ internal sealed class ActionRunner(Broker broker)
             try
             {
                 var hwnd = await target(s);
-                return await DispatchAsync(s, op, hwnd, act, () => LeaseErrorAsync(s.Id, leaseId, ctx.ConnectionId), linked.Token);
+                var r = await DispatchAsync(s, op, hwnd, act, () => LeaseErrorAsync(s.Id, leaseId, ctx.ConnectionId), linked.Token);
+                Remember(s, args);
+                return r;
             }
             finally
             {
@@ -36,6 +38,34 @@ internal sealed class ActionRunner(Broker broker)
         finally
         {
             s.ActionGate.Release();
+        }
+    }
+
+    /// <summary>Adds where the action pointed (the caller's own coordinates, never typed text) to the last receipt and the recent list.</summary>
+    private void Remember(SessionRecord s, JsonObject args)
+    {
+        if (s.LastReceipt is not { } r)
+        {
+            return;
+        }
+
+        foreach (var k in (string[])["x", "y", "x1", "y1", "x2", "y2"])
+        {
+            if (Json.Int(args, k, int.MinValue) is var v && v != int.MinValue)
+            {
+                r[k] = v;
+            }
+        }
+
+        r["hwnd"] = Json.Long(args, "hwnd");
+        r["agentId"] = broker.Leases.Current(s.Id)?.AgentId;
+        lock (s.Recent)
+        {
+            s.Recent.Add(r.DeepClone().AsObject());
+            if (s.Recent.Count > SessionRecord.RecentMax)
+            {
+                s.Recent.RemoveAt(0);
+            }
         }
     }
 

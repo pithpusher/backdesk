@@ -2,3 +2,46 @@
 [mcp_servers.backdesk]
 command = '<path-to>\backdesk.exe'
 args = ["mcp"]
+
+# With approval_policy = "never", Codex rejects every MCP call that needs approval
+# ("MCP tool call requires approval, but approval policy is never").
+# Pre-approve the agent tools you want, one table per tool. Human-only tools
+# (takeover, takeover_end, handback, handoff_decline) are not MCP tools.
+[mcp_servers.backdesk.tools.doctor]
+approval_mode = "approve"
+[mcp_servers.backdesk.tools.session_start]
+approval_mode = "approve"
+[mcp_servers.backdesk.tools.session_list]
+approval_mode = "approve"
+[mcp_servers.backdesk.tools.session_inspect]
+approval_mode = "approve"
+[mcp_servers.backdesk.tools.session_stop]
+approval_mode = "approve"
+[mcp_servers.backdesk.tools.lease_acquire]
+approval_mode = "approve"
+[mcp_servers.backdesk.tools.lease_release]
+approval_mode = "approve"
+[mcp_servers.backdesk.tools.app_launch]
+approval_mode = "approve"
+[mcp_servers.backdesk.tools.window_list]
+approval_mode = "approve"
+[mcp_servers.backdesk.tools.observe]
+approval_mode = "approve"
+[mcp_servers.backdesk.tools.wait_for]
+approval_mode = "approve"
+[mcp_servers.backdesk.tools.click]
+approval_mode = "approve"
+[mcp_servers.backdesk.tools.double_click]
+approval_mode = "approve"
+[mcp_servers.backdesk.tools.scroll]
+approval_mode = "approve"
+[mcp_servers.backdesk.tools.type_text]
+approval_mode = "approve"
+[mcp_servers.backdesk.tools.key]
+approval_mode = "approve"
+[mcp_servers.backdesk.tools.drag]
+approval_mode = "approve"
+[mcp_servers.backdesk.tools.invoke]
+approval_mode = "approve"
+[mcp_servers.backdesk.tools.set_text]
+approval_mode = "approve"

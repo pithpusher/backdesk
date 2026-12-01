@@ -2,7 +2,7 @@
 
 backdesk is a local Windows worker that lets an MCP client such as Codex or Claude Code operate desktop apps on a separate hidden Win32 desktop. You keep your own keyboard, mouse and monitors while it works.
 
-**Status: version 0.1.0, unreleased.** Everything here was tested on one Windows 11 Home machine (26H2, build 10.0.26300.9974). The MCP protocol was exercised with the official MCP C# SDK client. Runs from the real Codex and Claude clients are pending.
+**Status: version 0.1.0, unreleased.** Everything here was tested on one Windows 11 Home machine (26H2, build 10.0.26300.9974). The MCP protocol was exercised with the official MCP C# SDK client and with Codex CLI 0.172.0. Runs from the real Claude clients are pending.
 
 ## Quick start
 
@@ -19,7 +19,7 @@ On the test machine every check passed and the report said `"supported": "verifi
    - Claude Code: `claude mcp add --transport stdio backdesk -- <path-to>\backdesk.exe mcp`
    - Claude Desktop: add it to `claude_desktop_config.json` and restart.
 
-   Setup details: [Codex](docs/pages/codex-setup.md), [Claude](docs/pages/claude-setup.md). These setups are documented but not yet run with the real clients.
+   Setup details: [Codex](docs/pages/codex-setup.md), [Claude](docs/pages/claude-setup.md). The Codex setup was run with Codex CLI 0.172.0 (transcript in `bench/results/`). The Claude setups are documented but not yet run with the real clients.
 3. Start a session, run a workflow, stop. The next section does this from the CLI, which is the part that was run for this README.
 
 ## Sample workflow (real output)
