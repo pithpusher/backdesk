@@ -9,12 +9,14 @@ namespace Backdesk.Desktop.Tests;
 [Trait("Category", "Desktop")]
 public sealed class IsolationTests(DaemonFixture f, ITestOutputHelper output)
 {
-    [Fact]
-    public async Task Hundred_mixed_operations_send_nothing_to_the_host()
+    [Theory]
+    [InlineData("hidden")]
+    [InlineData("visible")]
+    public async Task Hundred_mixed_operations_send_nothing_to_the_host(string desktop)
     {
         var sentinel = await StartSentinel();
         await using var c = await f.Connect();
-        await using var s = await FixtureSession.StartAsync(f, c);
+        await using var s = await FixtureSession.StartAsync(f, c, desktop: desktop);
         var app = await s.Launch("form");
         var (nx, ny) = await s.Center(app, "nameBox");
         var (tx, ty) = await s.Center(app, "notesBox");
@@ -70,12 +72,20 @@ public sealed class IsolationTests(DaemonFixture f, ITestOutputHelper output)
         var leaked = hostAfter.Where(w => w.Title.StartsWith("Backdesk Fixture", StringComparison.Ordinal)).ToList();
         output.WriteLine($"foreground before={fgBefore} after={fgAfter}; {counters}; minimized changes={minimizedChanges.Count}");
         output.WriteLine("injected events seen after each op type: " + string.Join(", ", injectedByOp.Select(p => $"{p.Key}={p.Value}")));
-        WriteBench(latencies, counters, fgBefore, fgAfter, minimizedChanges.Count, injectedByOp);
+        WriteBench(desktop, latencies, counters, fgBefore, fgAfter, minimizedChanges.Count, injectedByOp);
 
         Assert.Equal(0, counters.InjectedKeyboard); // whole host desktop, from the low-level hooks
         Assert.Equal(0, counters.InjectedMouse);
         Assert.Equal(0, counters.SentinelMessages);
-        Assert.Empty(leaked);
+        if (desktop == "hidden")
+        {
+            Assert.Empty(leaked);
+        }
+        else
+        {
+            Assert.Contains(leaked, w => w.Hwnd == app.Hwnd); // visible mode: the app is on the host desktop by design
+        }
+
         Assert.Empty(minimizedChanges);
         if (fgChanges > 0 || cursorMoves > 0)
         {
@@ -147,7 +157,7 @@ public sealed class IsolationTests(DaemonFixture f, ITestOutputHelper output)
         return ((int?)st["injectedKeyboard"] ?? 0) + ((int?)st["injectedMouse"] ?? 0);
     }
 
-    private void WriteBench(Dictionary<string, List<double>> latencies, Counters counters, long fgBefore, long fgAfter, int minimizedChanges,
+    private void WriteBench(string desktop, Dictionary<string, List<double>> latencies, Counters counters, long fgBefore, long fgAfter, int minimizedChanges,
         Dictionary<string, int> injectedByOp)
     {
         static double Pct(List<double> v, double p)
@@ -166,6 +176,7 @@ public sealed class IsolationTests(DaemonFixture f, ITestOutputHelper output)
         var report = new JsonObject
         {
             ["at"] = DateTimeOffset.UtcNow,
+            ["desktop"] = desktop,
             ["operations"] = all.Count,
             ["p50Ms"] = Pct(all, 0.5),
             ["p95Ms"] = Pct(all, 0.95),
@@ -181,6 +192,6 @@ public sealed class IsolationTests(DaemonFixture f, ITestOutputHelper output)
         };
         var dir = Path.Combine(f.RepoRoot, "artifacts", "bench");
         Directory.CreateDirectory(dir);
-        File.WriteAllText(Path.Combine(dir, "isolation-run.json"), report.ToJsonString(new() { WriteIndented = true }));
+        File.WriteAllText(Path.Combine(dir, desktop == "hidden" ? "isolation-run.json" : $"isolation-run-{desktop}.json"), report.ToJsonString(new() { WriteIndented = true }));
     }
 }

@@ -2,6 +2,8 @@
 
 One host isolation run was measured on one machine: 100 mixed operations against a test form, with a sentinel counting input events that the OS flags as injected. It found 0 injected keyboard events, 0 injected mouse events and no change to the host foreground window. No competitor comparison was run.
 
+The same run in visible desktop mode (2026-12-01, apps on the user's desktop): 100 operations, 0 injected keyboard events, 0 injected mouse events, no host foreground change, p50 256 ms, p95 2257 ms (UI Automation `set_text` p50 2254 ms). Raw results are written to `artifacts/bench/isolation-run-visible.json`, which is not committed.
+
 ## Machine
 
 | Item | Value |

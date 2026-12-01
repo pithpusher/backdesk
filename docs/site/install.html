@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Install backdesk and Run backdesk Doctor on Windows</title>
 <meta name="description" content="Download or build backdesk, run backdesk doctor to check the machine, and run a first session from the command line.">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Lilita+One&display=swap">
 <meta property="og:title" content="Install backdesk and Run backdesk Doctor on Windows">
 <meta property="og:description" content="Download or build backdesk, run backdesk doctor to check the machine, and run a first session from the command line.">
 <meta property="og:type" content="website">
@@ -15,8 +18,8 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="4" width="28" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 28h16M16 22v6" stroke="currentColor" stroke-width="2.5" fill="none"/><rect x="8" y="9" width="9" height="8" fill="currentColor"/></svg><span>backdesk</span></a>
-<nav aria-label="Documentation"><ul><li><a href="index.html">Home</a></li><li><a href="install.html" aria-current="page">Install</a></li><li><a href="codex-setup.html">Codex Setup</a></li><li><a href="claude-setup.html">Claude Setup</a></li><li><a href="windows-home.html">Windows Home</a></li><li><a href="isolation-options.html">Isolation Options</a></li><li><a href="permissions-privacy.html">Permissions and Privacy</a></li><li><a href="recovery.html">Recovery</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="examples.html">Examples</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="compare.html">Compare</a></li><li><a href="cli-anything.html">With CLI-Anything</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="release-process.html">Release Process</a></li></ul></nav></header>
+<header><div class="capsule"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="4" width="28" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 28h16M16 22v6" stroke="currentColor" stroke-width="2.5" fill="none"/><rect x="8" y="9" width="9" height="8" fill="currentColor"/></svg><span>backdesk</span></a>
+<nav aria-label="Documentation"><ul><li><a href="index.html">Home</a></li><li><a href="install.html" aria-current="page">Install</a></li><li><a href="codex-setup.html">Codex Setup</a></li><li><a href="claude-setup.html">Claude Setup</a></li><li><a href="windows-home.html">Windows Home</a></li><li><a href="isolation-options.html">Isolation Options</a></li><li><a href="permissions-privacy.html">Permissions and Privacy</a></li><li><a href="recovery.html">Recovery</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="examples.html">Examples</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="compare.html">Compare</a></li><li><a href="cli-anything.html">With CLI-Anything</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="release-process.html">Release Process</a></li></ul></nav></div></header>
 <main id="main">
 <h1 id="install-backdesk-and-run-backdesk-doctor">Install backdesk and Run backdesk Doctor</h1>
 <p>Install backdesk with one PowerShell line, then run <code>backdesk doctor</code> to check that your machine can create a hidden desktop and capture its windows. The installer runs the doctor for you.</p>
@@ -27,7 +30,7 @@
 <ol><li>Downloads <code>backdesk-win-x64.zip</code> and <code>SHA256SUMS.txt</code> from the latest GitHub release.</li><li>Checks the zip&#x27;s SHA-256 against <code>SHA256SUMS.txt</code> and stops without installing if they differ.</li><li>Unpacks <code>backdesk.exe</code> into <code>%LOCALAPPDATA%\Programs\backdesk</code>.</li><li>Adds that folder to your user PATH (not the system PATH).</li><li>Runs <code>backdesk doctor</code>, then prints the lines that connect Codex and Claude Code.</li></ol>
 <p>Open a new terminal afterward so <code>backdesk</code> works by name. Run the same line again to update.</p>
 <p>Options, passed by running the script as a script block:</p>
-<pre><code>&amp; ([scriptblock]::Create((irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1))) -Version v0.1.0 -NoPath</code></pre>
+<pre><code>&amp; ([scriptblock]::Create((irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1))) -Version v0.2.0 -NoPath</code></pre>
 <p><code>-Version</code> picks a release tag, <code>-InstallDir</code> picks the folder, <code>-NoPath</code> skips the PATH change, <code>-NoDoctor</code> skips the doctor, and <code>-Uninstall</code> removes the folder and the PATH entry. Session data in <code>%LOCALAPPDATA%\backdesk</code> is kept on uninstall.</p>
 <p>The exe is not code-signed. Read the script before you run it if you prefer; it is about 90 lines.</p>
 <h2 id="manual-download">Manual Download</h2>
@@ -54,6 +57,6 @@
 <h2 id="related">Related</h2>
 <p><a href="api.html">API reference</a>, <a href="permissions-privacy.html">permissions and privacy</a>, <a href="limitations.html">limitations</a>.</p>
 </main>
-<footer><p>backdesk 0.1.0, prerelease. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. See <a href="limitations.html">limitations</a>.</p></footer>
+<footer><div class="in"><p class="label">Prerelease</p><p>backdesk 0.2.0, prerelease. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. See <a href="limitations.html">limitations</a>.</p></div></footer>
 </body>
 </html>

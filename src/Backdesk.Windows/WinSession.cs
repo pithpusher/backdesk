@@ -5,21 +5,38 @@ using Backdesk.Core;
 
 namespace Backdesk.Windows;
 
-/// <summary>A hidden Win32 desktop, the job object holding its processes, and its worker thread.</summary>
+/// <summary>
+/// The desktop a session's apps run on, the job object holding its processes, and its worker thread. Hidden mode: a new
+/// desktop. Visible mode: the user's own desktop ("Default"); a private hidden desktop still hosts UI Automation calls
+/// that may synthesize input, so that input fails there instead of reaching the user.
+/// </summary>
 internal sealed class WinSession : IDisposable
 {
     private readonly List<IntPtr> _processes = [];
 
-    private WinSession(string id, SessionSpec spec, string desktopName, IntPtr desktop, IntPtr job)
+    private WinSession(string id, SessionSpec spec, string desktopName, IntPtr desktop, IntPtr scratch, IntPtr job)
     {
         Id = id;
         Spec = spec;
         Helpers = new HelperThreads(desktop);
+        Sandboxed = new HelperThreads(scratch);
         DesktopName = desktopName;
         Desktop = desktop;
+        Scratch = scratch;
         Job = job;
         Thread = new SessionThread(desktop, desktopName);
     }
+
+    public const string VisibleDesktopName = "Default";
+
+    /// <summary>Apps run on the user's own desktop.</summary>
+    public bool Visible => Scratch != Desktop;
+
+    /// <summary>Hidden desktop for UI Automation calls that may synthesize input (the same as Desktop in hidden mode).</summary>
+    public IntPtr Scratch { get; }
+
+    /// <summary>Helper threads joined to Scratch.</summary>
+    public HelperThreads Sandboxed { get; }
 
     public string Id { get; }
 
@@ -42,21 +59,39 @@ internal sealed class WinSession : IDisposable
     public static WinSession Create(string sessionId, SessionSpec spec)
     {
         var name = "backdesk_" + sessionId;
-        var desktop = Native.CreateDesktopW(name, IntPtr.Zero, IntPtr.Zero, 0, Native.GenericAll, IntPtr.Zero);
-        if (desktop == IntPtr.Zero)
+        var hidden = Native.CreateDesktopW(name, IntPtr.Zero, IntPtr.Zero, 0, Native.GenericAll, IntPtr.Zero);
+        if (hidden == IntPtr.Zero)
         {
             throw new BackdeskException(ErrorCodes.InternalError, $"CreateDesktop failed ({Marshal.GetLastPInvokeError()}).");
+        }
+
+        var desktop = hidden;
+        if (spec.Visible)
+        {
+            name = VisibleDesktopName;
+            desktop = Native.OpenDesktopW(name, 0, false, Native.GenericAll);
+            if (desktop == IntPtr.Zero)
+            {
+                var err = Marshal.GetLastPInvokeError();
+                Native.CloseDesktop(hidden);
+                throw new BackdeskException(ErrorCodes.InternalError, $"OpenDesktop(Default) failed ({err}).");
+            }
         }
 
         var job = CreateKillOnCloseJob();
         try
         {
-            return new WinSession(sessionId, spec, name, desktop, job);
+            return new WinSession(sessionId, spec, name, desktop, hidden, job);
         }
         catch
         {
             Native.CloseHandle(job);
             Native.CloseDesktop(desktop);
+            if (desktop != hidden)
+            {
+                Native.CloseDesktop(hidden);
+            }
+
             throw;
         }
     }
@@ -91,6 +126,12 @@ internal sealed class WinSession : IDisposable
         }
 
         var si = new Native.StartupInfo { Cb = Marshal.SizeOf<Native.StartupInfo>(), Desktop = @"WinSta0\" + DesktopName };
+        if (Visible)
+        {
+            si.Flags = Native.StartfUseShowWindow;
+            si.ShowWindow = Native.SwShowNoActivate; // first window opens behind the user's, not under their typing
+        }
+
         var chars = (cmd + "\0").ToCharArray();
         if (!Native.CreateProcessW(path, chars, IntPtr.Zero, IntPtr.Zero, false, Native.CreateSuspended | Native.CreateUnicodeEnvironment,
             IntPtr.Zero, cwd, ref si, out var pi))
@@ -151,6 +192,10 @@ internal sealed class WinSession : IDisposable
         Thread.Dispose();
         Native.CloseHandle(Job);
         Native.CloseDesktop(Desktop);
+        if (Visible)
+        {
+            Native.CloseDesktop(Scratch);
+        }
     }
 
     private static void Kill(IntPtr process)

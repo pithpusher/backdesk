@@ -36,7 +36,7 @@ public sealed class SessionTests(DaemonFixture f)
     public async Task Session_start_inspect_stop()
     {
         await using var c = await f.Connect();
-        var info = await c.Ok("session_start");
+        var info = await c.Ok("session_start", new JsonObject { ["desktop"] = "hidden" });
         var id = (string)info["sessionId"]!;
         Assert.Equal("hidden-desktop", (string?)info["backend"]);
         Assert.Equal("backdesk_" + id, (string?)info["desktopName"]);

@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Use backdesk With CLI-Anything: Engine-Level CLIs Plus GUI Automation on Windows</title>
 <meta name="description" content="How backdesk and CLI-Anything fit together: use a CLI-Anything tool when one covers the step, and backdesk for GUI-only steps and apps with no tool. Includes a routing rule for agents.">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Lilita+One&display=swap">
 <meta property="og:title" content="Use backdesk With CLI-Anything: Engine-Level CLIs Plus GUI Automation on Windows">
 <meta property="og:description" content="How backdesk and CLI-Anything fit together: use a CLI-Anything tool when one covers the step, and backdesk for GUI-only steps and apps with no tool. Includes a routing rule for agents.">
 <meta property="og:type" content="website">
@@ -15,8 +18,8 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="4" width="28" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 28h16M16 22v6" stroke="currentColor" stroke-width="2.5" fill="none"/><rect x="8" y="9" width="9" height="8" fill="currentColor"/></svg><span>backdesk</span></a>
-<nav aria-label="Documentation"><ul><li><a href="index.html">Home</a></li><li><a href="install.html">Install</a></li><li><a href="codex-setup.html">Codex Setup</a></li><li><a href="claude-setup.html">Claude Setup</a></li><li><a href="windows-home.html">Windows Home</a></li><li><a href="isolation-options.html">Isolation Options</a></li><li><a href="permissions-privacy.html">Permissions and Privacy</a></li><li><a href="recovery.html">Recovery</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="examples.html">Examples</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="compare.html">Compare</a></li><li><a href="cli-anything.html" aria-current="page">With CLI-Anything</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="release-process.html">Release Process</a></li></ul></nav></header>
+<header><div class="capsule"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="4" width="28" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 28h16M16 22v6" stroke="currentColor" stroke-width="2.5" fill="none"/><rect x="8" y="9" width="9" height="8" fill="currentColor"/></svg><span>backdesk</span></a>
+<nav aria-label="Documentation"><ul><li><a href="index.html">Home</a></li><li><a href="install.html">Install</a></li><li><a href="codex-setup.html">Codex Setup</a></li><li><a href="claude-setup.html">Claude Setup</a></li><li><a href="windows-home.html">Windows Home</a></li><li><a href="isolation-options.html">Isolation Options</a></li><li><a href="permissions-privacy.html">Permissions and Privacy</a></li><li><a href="recovery.html">Recovery</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="examples.html">Examples</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="compare.html">Compare</a></li><li><a href="cli-anything.html" aria-current="page">With CLI-Anything</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="release-process.html">Release Process</a></li></ul></nav></div></header>
 <main id="main">
 <h1 id="use-backdesk-with-cli-anything">Use backdesk With CLI-Anything</h1>
 <p>backdesk and <a href="https://github.com/HKUDS/CLI-Anything">CLI-Anything</a> solve different halves of the same problem, so an agent can use both. CLI-Anything gives an app a command-line tool that calls the app&#x27;s engine directly, with no window. backdesk drives the app&#x27;s real windows on a hidden Windows desktop. Use the CLI-Anything tool when one exists and covers the step. Use backdesk for everything else.</p>
@@ -41,6 +44,6 @@ cli-hub install &lt;app&gt;</code></pre>
 <h2 id="related">Related</h2>
 <p><a href="compare.html">Compare</a>, <a href="examples.html">examples</a>, <a href="limitations.html">limitations</a>.</p>
 </main>
-<footer><p>backdesk 0.1.0, prerelease. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. See <a href="limitations.html">limitations</a>.</p></footer>
+<footer><div class="in"><p class="label">Prerelease</p><p>backdesk 0.2.0, prerelease. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. See <a href="limitations.html">limitations</a>.</p></div></footer>
 </body>
 </html>

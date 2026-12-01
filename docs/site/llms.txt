@@ -1,12 +1,12 @@
 # backdesk
 
-> backdesk is a local Windows worker that lets an MCP client operate desktop apps on a separate hidden desktop while you keep your keyboard, mouse and monitors.
+> backdesk lets an MCP client such as Codex or Claude Code operate Windows desktop apps on your desktop with its own virtual mouse and keyboard, while you keep using yours.
 
-Version 0.1.0, prerelease. Install: irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1 | iex. Tested on one Windows 11 Home machine. Source: https://github.com/pithpusher/backdesk
+Version 0.2.0, prerelease. Install: irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1 | iex. Tested on one Windows 11 Home machine. Source: https://github.com/pithpusher/backdesk
 
 ## Docs
 
-- [Home](https://pithpusher.github.io/backdesk/index.txt): backdesk is a local Windows worker that lets an MCP client operate desktop apps on a separate hidden desktop while you keep your keyboard, mouse and monitors.
+- [Home](https://pithpusher.github.io/backdesk/index.txt): backdesk lets an MCP client such as Codex or Claude Code operate Windows desktop apps on your desktop with its own virtual mouse and keyboard, while you keep using yours.
 - [Install](https://pithpusher.github.io/backdesk/install.txt): Download or build backdesk, run backdesk doctor to check the machine, and run a first session from the command line.
 - [Codex Setup](https://pithpusher.github.io/backdesk/codex-setup.txt): Register backdesk as a stdio MCP server in the Codex config file or with codex mcp add. Status of the real Codex client run is stated on the page.
 - [Claude Setup](https://pithpusher.github.io/backdesk/claude-setup.txt): Add backdesk to Claude Code with claude mcp add or .mcp.json, and to Claude Desktop through claude_desktop_config.json.

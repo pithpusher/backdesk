@@ -1,6 +1,6 @@
-# backdesk: Let an AI Agent Use Windows Apps Without Taking Your Screen
+# backdesk: Let an AI Agent Use Windows Apps With Its Own Mouse and Keyboard
 
-backdesk is a local Windows worker. An MCP client such as Codex or Claude Code uses it to operate desktop apps on a separate hidden Win32 desktop, while you keep your own keyboard, mouse and monitors. It is version 0.1.0, a prerelease, and Apache-2.0 licensed. Install it with one PowerShell line: see [install](install.html).
+backdesk is a local Windows worker. An MCP client such as Codex or Claude Code uses it to operate desktop apps on your own desktop with a virtual mouse and keyboard, while you keep using yours. Agent windows glow green and a green pointer shows each agent click. A session can also run its apps on a separate hidden desktop instead. It is version 0.2.0, a prerelease, and Apache-2.0 licensed. Install it with one PowerShell line: see [install](install.html).
 
 **Status.** All results on this site come from one Windows 11 Home machine. The MCP protocol was exercised with the official MCP C# SDK client. The same flow from the real Codex CLI and the real Claude Code client has not been run yet. See [limitations](limitations.html).
 
@@ -29,11 +29,12 @@ backdesk doctor
 
 ## Compatibility
 
-Only the first row has been tested. Everything else is untested or not built.
+Only the first two rows have been tested. Everything else is untested or not built.
 
 | Configuration | Status |
 |---|---|
-| Windows 11 Home 26H2 build 26300, hidden-desktop backend | verified (see [benchmarks](benchmarks.html)) |
+| Windows 11 Home 26H2 build 26300, visible desktop (default) | verified (see [benchmarks](benchmarks.html)) |
+| Windows 11 Home 26H2 build 26300, hidden desktop | verified (see [benchmarks](benchmarks.html)) |
 | Windows 11 Pro, Enterprise, Education; Windows 10; Server | untested |
 | ARM64 | untested |
 | Mixed-DPI monitors, monitors at negative coordinates | untested |

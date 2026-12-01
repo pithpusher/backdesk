@@ -1,18 +1,20 @@
-# backdesk: Let AI Agents Use Windows Apps Without Taking Your Mouse
+# backdesk: A Virtual Mouse and Keyboard for AI Agents on Windows
 
-**backdesk is an open-source MCP server for Windows that lets AI agents such as Codex and Claude Code operate desktop apps on a separate hidden desktop, so you keep your own keyboard, mouse and monitors while the agent works.** It runs locally, sends no hardware input, and never falls back to your screen.
+**backdesk is an open-source MCP server for Windows that lets AI agents such as Codex and Claude Code operate desktop apps right on your desktop with their own virtual mouse and keyboard, while you keep using yours.** Agent windows glow green and a green pointer shows where the agent clicks. Your cursor never moves and nothing is typed through your keyboard. It runs locally and sends no hardware input. Want the apps out of sight? Start the session with `"desktop": "hidden"` and they run on a separate desktop you never see.
 
 [Documentation](https://pithpusher.github.io/backdesk/) · [Install](https://pithpusher.github.io/backdesk/install.html) · [Codex setup](docs/pages/codex-setup.md) · [Claude setup](docs/pages/claude-setup.md) · [Limitations](docs/pages/limitations.md)
 
 ![The backdesk viewer: a live frame of the hidden agent desktop with a form being filled, a "Right Now" card showing the current action, and an activity list of recent clicks and typing](docs/images/viewer.png)
 
-*`backdesk view` shows what the agent is doing on its hidden desktop. You can pause it, take over, or stop the session.*
+*`backdesk view` shows what the agent is doing, on your desktop or its hidden one. You can pause it, take over a hidden session, or stop the session.*
 
-**Status: version 0.1.0, a prerelease.** Everything here was tested on one Windows 11 Home machine (26H2, build 10.0.26300.9974). The MCP protocol was exercised with the official MCP C# SDK client and with Codex CLI 0.172.0. Runs from the real Claude clients are pending.
+**Status: version 0.2.0, a prerelease.** Everything here was tested on one Windows 11 Home machine (26H2, build 10.0.26300.9974). The MCP protocol was exercised with the official MCP C# SDK client and with Codex CLI 0.172.0. Runs from the real Claude clients are pending.
 
 ## What It Does
 
-- Starts apps on a hidden Win32 desktop that is never shown on your monitors, and drives them with window messages and UI Automation.
+- Starts apps on your desktop (the default) or on a hidden Win32 desktop, and drives them with window messages and UI Automation, never your cursor or keyboard.
+- Outlines every agent window with a green inner glow and shows a green agent pointer at each click. Your own windows still cover them as usual.
+- Refuses input to an agent window while you are using it, so your typing and the agent's never mix. Switch away and the agent can continue.
 - Gives an MCP client 19 tools: sessions, leases, app launch, window list, observe (screenshot plus UI tree), wait, click, type, keys, scroll, drag, invoke and set text.
 - Checks before every input that the target window is on the agent desktop, and returns a receipt of what it sent and what changed.
 - Lets you watch live with `backdesk view`, and take over the agent desktop when it needs you.
@@ -46,7 +48,7 @@ This is the fixture form workflow through `backdesk call --hold`, one JSON line 
 Start a session that may launch only the fixture, take the lease, launch the app:
 
 ```
-{"id":"2","op":"session_start","args":{"allowedApps":["<path-to>\\backdesk-fixture.exe"],"readableFolders":["<work>"],"writableFolders":["<work>"]}}
+{"id":"2","op":"session_start","args":{"allowedApps":["<path-to>\\backdesk-fixture.exe"],"readableFolders":["<work>"],"writableFolders":["<work>"],"desktop":"hidden"}}
 {"id":"2","ok":true,"result":{"machineId":"<machine-id>","sessionId":"<session-id>","backend":"hidden-desktop","state":"running","leaseHolder":null,"windows":0}}
 {"id":"3","op":"lease_acquire","args":{"sessionId":"<session-id>","agentId":"docs-demo"}}
 {"id":"3","ok":true,"result":{"leaseId":"<lease-id>","agentId":"docs-demo","sessionId":"<session-id>","expiresAt":"<time, 15 s later>"}}
@@ -82,7 +84,8 @@ The receipt says what was dispatched. It also lists what backdesk did not verify
 
 | Configuration | Status |
 |---|---|
-| Windows 11 Home 26H2 build 26300, hidden-desktop backend | verified (only tested row) |
+| Windows 11 Home 26H2 build 26300, visible desktop (default) | verified: 100 mixed operations, 0 injected keyboard or mouse events, 0 foreground changes |
+| Windows 11 Home 26H2 build 26300, hidden desktop | verified |
 | Windows 11 Pro, Enterprise, Education; Windows 10; Server | untested |
 | ARM64 | untested |
 | Mixed-DPI monitors, monitors at negative coordinates | untested |
@@ -94,7 +97,7 @@ Third-party apps run: 7-Zip File Manager 25.01 and LibreOffice Calc 25.8.2.2 (sc
 
 ## How Input Works
 
-- Input is posted window messages and Win32 or UI Automation control calls to windows on the hidden desktop. It is not hardware-level input. backdesk never calls `SendInput`, `mouse_event`, `keybd_event` or `SetCursorPos`.
+- Input is posted window messages and Win32 or UI Automation control calls to the agent's own windows. It is not hardware-level input. backdesk never calls `SendInput`, `mouse_event`, `keybd_event` or `SetCursorPos`.
 - Apps that read raw input or poll physical key state (games, some Chromium, Electron and WinUI apps) may not respond. If an action cannot be delivered in the background, you get an error. It never falls back to your desktop.
 - Isolation is not a security sandbox. Apps run as your Windows user with your files and network. Elevated windows cannot be driven.
 
@@ -111,7 +114,11 @@ Third-party apps run: 7-Zip File Manager 25.01 and LibreOffice Calc 25.8.2.2 (sc
 
 ### Can Codex or Claude Code Use Windows Desktop Apps Without Moving My Mouse?
 
-Yes, with backdesk. The apps run on a separate hidden desktop and receive posted window messages and UI Automation calls. In the measured run of 100 operations, the host desktop saw 0 injected keyboard and 0 injected mouse events ([benchmarks](docs/pages/benchmarks.md)).
+Yes, with backdesk. The apps open on your desktop and receive posted window messages and UI Automation calls instead of mouse and keyboard input. In a measured run of 100 operations in each mode, the host saw 0 injected keyboard and 0 injected mouse events and no foreground change ([benchmarks](docs/pages/benchmarks.md)).
+
+### What Happens If I Click an Agent Window?
+
+You can use it. While it is your foreground window, backdesk refuses agent input to it with `isolation_check_failed` (`user_in_target_window`), and the agent retries after you switch away.
 
 ### Does backdesk Work on Windows 11 Home?
 

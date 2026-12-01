@@ -96,7 +96,7 @@ internal sealed class ViewerCanvas : Control
     private void PaintEmpty(Graphics g)
     {
         var mid = new PointF(ClientSize.Width / 2f, ClientSize.Height / 2f);
-        using var title = ViewerTheme.Ui(16f, FontStyle.Bold);
+        using var title = ViewerTheme.Display(22f);
         using var hint = ViewerTheme.Ui(10.5f);
         using var t = new SolidBrush(ViewerTheme.Text);
         using var m = new SolidBrush(ViewerTheme.Muted);

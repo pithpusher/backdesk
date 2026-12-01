@@ -27,7 +27,7 @@ public sealed class FixtureSession : IAsyncDisposable
 
     public string DesktopName { get; }
 
-    public static async Task<FixtureSession> StartAsync(DaemonFixture f, HoldClient c, bool allowFixture = true, int idleSeconds = 60)
+    public static async Task<FixtureSession> StartAsync(DaemonFixture f, HoldClient c, bool allowFixture = true, int idleSeconds = 60, string desktop = "hidden")
     {
         var spec = new JsonObject
         {
@@ -35,6 +35,7 @@ public sealed class FixtureSession : IAsyncDisposable
             ["readableFolders"] = new JsonArray(f.Work),
             ["writableFolders"] = new JsonArray(f.Work),
             ["idleSeconds"] = idleSeconds,
+            ["desktop"] = desktop,
         };
         var info = await c.Ok("session_start", spec);
         var id = (string)info["sessionId"]!;

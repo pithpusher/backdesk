@@ -25,6 +25,8 @@ internal static class SessionOps
                 Int("observationTtlSeconds", "Observation lifetime (default 30)."),
                 Int("settleMs", "Delay before the after-frame of a receipt (default 150)."),
                 Schema.Enum("accessibility", "Control tree provider: auto (UI Automation when it works, else Win32) or win32.", "auto", "win32"),
+                Schema.Enum("desktop", "Where apps run: visible (default: on your desktop, outlined in green, driven without your mouse or keyboard) " +
+                    "or hidden (a separate desktop you never see).", "visible", "hidden"),
             ]),
             async (_, a, ct) => Json.ToNode(await Start(b, a, ct))!));
         t.Add(new("session_list", "List sessions on this machine.", Object([]), async (_, _, ct) =>
@@ -147,6 +149,7 @@ internal static class SessionOps
             ObservationTtlSeconds = Math.Clamp(Json.Int(a, "observationTtlSeconds", 30), 1, 3600),
             SettleMs = Math.Clamp(Json.Int(a, "settleMs", 150), 0, 5000),
             Accessibility = Json.Str(a, "accessibility") ?? "auto",
+            Desktop = Json.Str(a, "desktop") ?? SessionSpec.VisibleDesktop,
         };
         var id = "s_" + Guid.NewGuid().ToString("N")[..12];
         var handle = await b.Backend.Sessions.StartAsync(id, spec, ct);

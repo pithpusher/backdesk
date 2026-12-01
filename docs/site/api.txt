@@ -79,6 +79,7 @@ Start an isolated session. Everything not listed in the spec is denied.
 | `observationTtlSeconds` | integer | no | Observation lifetime (default 30). |
 | `settleMs` | integer | no | Delay before the after-frame of a receipt (default 150). |
 | `accessibility` | string (auto, win32) | no | Control tree provider: auto (UI Automation when it works, else Win32) or win32. |
+| `desktop` | string (visible, hidden) | no | Where apps run. visible (default): on your desktop, outlined with a green glow, with a green agent pointer; input is posted to the app, never through your cursor or keyboard, and a window you are using is refused. hidden: a separate desktop you never see. |
 
 ### session_list
 

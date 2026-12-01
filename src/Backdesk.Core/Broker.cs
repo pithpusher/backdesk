@@ -159,7 +159,7 @@ public sealed class Broker : IAsyncDisposable
     {
         var windows = s.State == SessionStates.Stopped ? [] : await Backend.Sessions.ListWindowsAsync(s.Handle, ct);
         var takeover = s.Takeover is { } t ? new JsonObject { ["guardPid"] = t.GuardPid, ["dryRun"] = t.DryRun } : null;
-        return new SessionInfo(Options.MachineId, s.Id, Backend.Sessions.Name, s.Handle.DesktopName, s.State,
+        return new SessionInfo(Options.MachineId, s.Id, s.Handle.Mode ?? Backend.Sessions.Name, s.Handle.DesktopName, s.State,
             Leases.Current(s.Id)?.AgentId, windows.Count, s.CreatedAt)
         {
             Reason = s.Reason,

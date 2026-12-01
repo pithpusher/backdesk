@@ -33,6 +33,13 @@ public sealed record SessionSpec
 
     /// <summary>"auto" (UI Automation when it works, else the Win32 control tree) or "win32".</summary>
     public string Accessibility { get; init; } = "auto";
+
+    public const string VisibleDesktop = "visible", HiddenDesktop = "hidden";
+
+    /// <summary>"visible" (apps on the user's desktop, input posted without the user's cursor or keyboard) or "hidden".</summary>
+    public string Desktop { get; init; } = VisibleDesktop;
+
+    public bool Visible => string.Equals(Desktop, VisibleDesktop, StringComparison.OrdinalIgnoreCase);
 }
 
 public sealed record PixelRect(int X, int Y, int Width, int Height)

@@ -2,6 +2,23 @@
 
 All notable changes are listed here. The format follows Keep a Changelog. Versions follow Semantic Versioning.
 
+## [0.2.0] - 2026-12-01
+
+### Added
+
+- Visible desktop mode, now the default (`session_start` `desktop`: `visible` or `hidden`). Apps open on your own desktop and are driven by posted messages and control calls, never your cursor or keyboard. Measured: 100 mixed operations, 0 injected keyboard or mouse events, 0 foreground changes.
+- Green inner glow on every agent window and a green agent pointer at each click, drawn by the daemon as click-through overlays.
+- Per-window lock: agent input to a window you are using is refused (`user_in_target_window`).
+- New look for the viewer and the documentation site: forest green, moss and one electric-leaf accent.
+
+### Changed
+
+- `session_start` without `desktop` now starts a visible session. Pass `"desktop": "hidden"` for the previous behavior.
+
+### Known issues
+
+- `File_dialog_is_listed_as_owned_dialog_and_can_be_driven` fails on this machine, also on the 0.1.0 commit: the file dialog's tree has no Edit inside a ComboBox.
+
 ## [0.1.0] - 2026-12-01
 
 First prerelease. This entry lists what exists and was tested on one Windows 11 Home machine (26H2, build 10.0.26300.9974).

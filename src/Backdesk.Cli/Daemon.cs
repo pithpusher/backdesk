@@ -57,6 +57,7 @@ internal sealed class Daemon
         var log = new JsonlLog(DataPaths.Logs(dataDir));
         var pruned = log.Prune(TimeSpan.FromDays(7));
         using var backend = new HiddenDesktopBackend { GuardExe = Environment.ProcessPath };
+        using var overlay = new AgentOverlay(backend);
         await File.WriteAllTextAsync(Path.Combine(dataDir, "daemon.json"),
             new JsonObject { ["pid"] = Environment.ProcessId, ["startedAt"] = DateTimeOffset.UtcNow }.ToJsonString());
         await using var broker = new Broker(backend.AsSet(), new BrokerOptions(dataDir, MachineIdentity.LoadOrCreate(dataDir)), SystemClock.Instance);

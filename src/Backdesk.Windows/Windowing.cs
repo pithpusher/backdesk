@@ -62,9 +62,18 @@ internal static class Windowing
         void Check(bool ok, string pass, string fail) => (ok ? passed : failed).Add(ok ? pass : fail);
 
         var input = InputDesktopName();
-        Check(input is not null && !string.Equals(input, s.DesktopName, StringComparison.OrdinalIgnoreCase),
-            $"input_desktop_is_not_session ({input})",
-            input is null ? "input_desktop_unreadable (workstation locked or secure desktop active)" : "session_desktop_is_input_desktop");
+        if (s.Visible)
+        {
+            Check(input is not null, $"input_desktop_readable ({input})", "input_desktop_unreadable (workstation locked or secure desktop active)");
+            Check(!UserIsIn(hwnd), "user_not_in_target_window",
+                "user_in_target_window (the window, or one it owns, is your foreground window; switch away and the agent continues)");
+        }
+        else
+        {
+            Check(input is not null && !string.Equals(input, s.DesktopName, StringComparison.OrdinalIgnoreCase),
+                $"input_desktop_is_not_session ({input})",
+                input is null ? "input_desktop_unreadable (workstation locked or secure desktop active)" : "session_desktop_is_input_desktop");
+        }
 
         var valid = Native.IsWindow(hwnd);
         var pid = 0u;
@@ -74,6 +83,16 @@ internal static class Windowing
             "target_thread_on_session_desktop", $"target_thread_desktop_is_{threadDesk ?? "unknown"}");
         Check(valid && s.InJob(pid), "target_valid_and_in_session_job", valid ? "target_process_not_in_session_job" : "target_window_invalid");
         return new IsolationResult(failed.Count == 0, passed, failed);
+    }
+
+    /// <summary>
+    /// Visible mode's per-window lock: true when the foreground window shares the target's root owner. Posted input and
+    /// shared key state would mix with the user's own typing there.
+    /// </summary>
+    public static bool UserIsIn(IntPtr hwnd)
+    {
+        var fg = Native.GetForegroundWindow();
+        return fg != IntPtr.Zero && Native.GetAncestor(fg, Native.GaRootOwner) == Native.GetAncestor(hwnd, Native.GaRootOwner);
     }
 
     public static string? InputDesktopName()

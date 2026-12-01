@@ -25,7 +25,7 @@ Open a new terminal afterward so `backdesk` works by name. Run the same line aga
 Options, passed by running the script as a script block:
 
 ```
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1))) -Version v0.1.0 -NoPath
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1))) -Version v0.2.0 -NoPath
 ```
 
 `-Version` picks a release tag, `-InstallDir` picks the folder, `-NoPath` skips the PATH change, `-NoDoctor` skips the doctor, and `-Uninstall` removes the folder and the PATH entry. Session data in `%LOCALAPPDATA%\backdesk` is kept on uninstall.

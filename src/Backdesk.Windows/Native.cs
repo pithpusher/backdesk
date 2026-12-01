@@ -10,9 +10,12 @@ internal static class Native
 {
     public const uint GenericAll = 0x10000000;
     public const uint DesktopReadObjects = 0x0001;
+    public const int StartfUseShowWindow = 0x1;
+    public const short SwShowNoActivate = 4;
     public const int UoiName = 2;
     public const uint GwOwner = 4;
     public const uint GaRoot = 2;
+    public const uint GaRootOwner = 3;
     public const uint GaParent = 1;
     public const uint SmtoAbortIfHung = 0x0002;
     public const uint SmtoBlock = 0x0001;

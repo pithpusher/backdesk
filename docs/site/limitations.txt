@@ -2,7 +2,7 @@ https://pithpusher.github.io/backdesk/limitations.html
 
 # backdesk Limitations and Untested Configurations
 
-backdesk 0.1.0 has been tested on one Windows 11 Home machine. It delivers input as posted messages and control calls, not as hardware input, so some apps will not respond. Elevated windows cannot be driven. This page lists what is known not to work and what has not been tried.
+backdesk 0.2.0 has been tested on one Windows 11 Home machine. It delivers input as posted messages and control calls, not as hardware input, so some apps will not respond. Elevated windows cannot be driven. This page lists what is known not to work and what has not been tried.
 
 ## Tested on One Machine
 
@@ -16,7 +16,16 @@ All results come from one Windows 11 Home 26H2 PC, build 10.0.26300.9974, with t
 - A posted click on a standard Win32 popup menu closes it without choosing. The click returns `unsupported`. Keyboard selection works.
 - UI Automation `Invoke` blocks while a modal window it opened is up, so button windows use a posted `BM_CLICK` instead.
 - Controls served only by the MSAA proxy return `unsupported`.
-- If an action cannot be delivered in the background, the result is an error (`unsupported`, `background_input_unavailable`, or a handoff). It never falls back to your desktop.
+- If an action cannot be delivered as posted input, the result is an error (`unsupported`, `background_input_unavailable`, or a handoff). It never falls back to your cursor or keyboard.
+
+## Visible Desktop (the Default)
+
+- Agent apps open on your desktop, behind your current window. The green glow and pointer are drawn by the daemon and ignore your clicks.
+- While an agent window (or a dialog it owns) is your foreground window, agent input to it fails with `isolation_check_failed` and `user_in_target_window`. This check exists in code; no automated test has made a window foreground to exercise it yet.
+- An agent click on a control that one of your windows covers may be ignored by apps that check which window is under the point (some WinForms buttons do). Use `invoke` instead.
+- UI Automation calls that can synthesize input (`set_text` on non-edit controls, `invoke` on windowless controls) run from a private hidden desktop, so any input they synthesize fails there instead of reaching you. Measured cost: `set_text` through UI Automation took about 2.3 s (p50).
+- `takeover` returns `unsupported` for a visible session: its windows are already on your screen.
+- Use `"desktop": "hidden"` when you do not want to see the apps, or when an app must not be clicked by mistake.
 
 ## Security and Safety Limits
 

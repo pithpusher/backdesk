@@ -22,8 +22,8 @@ OUT = ROOT / "docs" / "site"
 
 # slug, nav label, <title> text, meta description (unique per page)
 PAGES = [
-    ("index", "Home", "backdesk: Run Windows Desktop Apps for an AI Agent on a Hidden Desktop",
-     "backdesk is a local Windows worker that lets an MCP client operate desktop apps on a separate hidden desktop while you keep your keyboard, mouse and monitors."),
+    ("index", "Home", "backdesk: A Virtual Mouse and Keyboard for AI Agents on Windows",
+     "backdesk lets an MCP client such as Codex or Claude Code operate Windows desktop apps on your desktop with its own virtual mouse and keyboard, while you keep using yours."),
     ("install", "Install", "Install backdesk and Run backdesk Doctor on Windows",
      "Download or build backdesk, run backdesk doctor to check the machine, and run a first session from the command line."),
     ("codex-setup", "Codex Setup", "Use Codex With a Background Windows Desktop Over MCP",
@@ -56,35 +56,98 @@ PAGES = [
      "The steps from a version bump to a published release: changelog, tag, CI draft release, checksum verification, publish."),
 ]
 
+FONTS = ("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500"
+         "&family=Lilita+One&display=swap")
+
+# Link green is darker than the brand #26a200 (3.4:1 on white) to reach AA 4.5:1 for text.
 CSS = """\
-:root{--bg:#fff;--fg:#1b1f23;--muted:#4b5563;--link:#0b5cad;--line:#c9d1d9;--code:#f1f3f5;--accent:#0b5cad;--warn:#fff4d6}
-@media (prefers-color-scheme:dark){:root{--bg:#14171a;--fg:#e8eaed;--muted:#aab2bd;--link:#8ab4f8;--line:#3a4048;--code:#22272d;--accent:#8ab4f8;--warn:#3a3220}}
+:root{--forest:#122314;--ink:#273f2b;--moss:#3e5b43;--neon:#68ef3f;--neon-hover:#32d200;--active:#26a200;--link:#1f7a00;--mint:#e7f9dd;--paper:#f2f5eb;--sage:#b7bda5;--muted:#7e8371;--body:#30322a;--rule:#d9deca;--fog:#dcdfe3;--display:"Lilita One",Impact,"Arial Narrow",sans-serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:var(--link)}
-a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.skip{position:absolute;left:-999px;top:0;background:var(--bg);color:var(--fg);padding:.5rem 1rem;border:2px solid var(--accent)}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--body);font:400 1rem/1.6 var(--sans);overflow-x:hidden}
+a{color:var(--link);text-decoration:underline;text-underline-offset:.15em;transition:color .2s}
+a:hover{color:var(--ink)}
+a:focus-visible,summary:focus-visible{outline:2px solid #2563eb;outline-offset:2px;box-shadow:0 0 0 4px var(--neon)}
+.skip{position:absolute;left:-999px;top:0;background:#fff;color:var(--ink);padding:.5rem 1rem;border:2px solid var(--ink)}
 .skip:focus{left:0;z-index:10}
-header,main,footer{max-width:52rem;margin:0 auto;padding:0 1rem}
-header{padding-top:1rem;padding-bottom:.5rem;border-bottom:1px solid var(--line)}
-.brand{display:inline-flex;align-items:center;gap:.5rem;font-weight:700;font-size:1.25rem;color:var(--fg);text-decoration:none}
-.brand svg{width:1.6rem;height:1.6rem}
-nav ul{list-style:none;margin:.5rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.25rem 1rem}
-nav a[aria-current=page]{color:var(--fg);font-weight:700;text-decoration:none}
-h1{font-size:1.9rem;line-height:1.25;margin:1.5rem 0 .75rem}
-h2{font-size:1.35rem;margin:2rem 0 .5rem}
-h3{font-size:1.1rem;margin:1.5rem 0 .5rem}
-main>p:first-of-type{font-size:1.1rem}
-code,pre{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.9em}
-code{background:var(--code);padding:.1em .3em;border-radius:3px}
-pre{background:var(--code);padding:.75rem 1rem;overflow-x:auto;border-radius:4px;border:1px solid var(--line)}
-pre code{background:none;padding:0}
-.tablewrap{overflow-x:auto}
-table{border-collapse:collapse;margin:1rem 0;min-width:100%}
-th,td{border:1px solid var(--line);padding:.4rem .6rem;text-align:left;vertical-align:top}
-th{background:var(--code)}
-footer{margin-top:3rem;padding-top:1rem;padding-bottom:2rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+header{background:var(--forest);padding:16px 40px 8px}
+.capsule{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1280px;margin:0 auto;padding:12px 16px 12px 32px;border-radius:40px;background:rgba(255,255,255,.08)}
+.brand{display:inline-flex;align-items:center;gap:.5rem;flex:none;font-weight:600;font-size:1.25rem;color:#fff;text-decoration:none}
+.brand:hover{color:var(--neon)}
+.brand svg{width:1.6rem;height:1.6rem;color:var(--neon)}
+nav{min-width:0}
+nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 2px}
+nav a{display:block;padding:6px 10px;border-radius:20px;color:#fff;font-weight:500;font-size:.875rem;text-decoration:none;white-space:nowrap}
+nav a:hover{color:var(--neon)}
+nav a[aria-current=page]{color:#fff;background:rgba(255,255,255,.12)}
+nav a[aria-current=page]::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:var(--neon);vertical-align:middle}
+.hero{position:relative;overflow:hidden;background:var(--forest);color:#fff;text-align:center;padding:96px 40px 128px}
+.hero .in{position:relative;z-index:1;max-width:800px;margin:0 auto}
+.hero h1{font-size:clamp(2.5rem,7vw,5rem);margin:0 0 24px;color:#fff}
+.hero h1 span{color:var(--neon)}
+.hero p{max-width:640px;margin:0 auto 32px;color:var(--fog);font-size:1.125rem;line-height:1.5}
+.hero p a{color:#fff}
+.hero p a:hover{color:var(--neon)}
+.cta{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:12px 20px;border-radius:28px;font:500 1rem/1.5 var(--sans);letter-spacing:-.001em;text-decoration:none;transition:background-color .2s,color .2s}
+.btn.lead{background:var(--neon);color:var(--ink)}
+.btn.lead:hover{background:var(--neon-hover);color:var(--ink)}
+.btn.glass{background:rgba(255,255,255,.12);color:#fff;backdrop-filter:blur(24px)}
+.btn.glass:hover{background:rgba(255,255,255,.2);color:#fff}
+.ring{position:absolute;z-index:0;top:60px;right:-340px;width:680px;height:680px;pointer-events:none}
+main{max-width:848px;margin:0 auto;padding:48px 24px 96px;color:var(--ink)}
+h1,h2{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.9;letter-spacing:-.01em;color:var(--ink)}
+h1{font-size:clamp(2.25rem,6vw,3.5rem);margin:32px 0 24px}
+h2{font-size:clamp(1.75rem,4vw,2.5rem);margin:80px 0 24px}
+h3{font:600 1.25rem/1.3 var(--sans);letter-spacing:-.0125em;color:var(--ink);margin:40px 0 12px}
+main>p:first-of-type{font-size:1.125rem}
+main li{margin:.25rem 0}
+code,pre{font-family:var(--mono);font-size:.875em}
+code{background:var(--paper);padding:.1em .35em;border-radius:6px}
+pre{background:var(--forest);color:var(--mint);padding:20px 24px;overflow-x:auto;border-radius:16px}
+pre code{background:none;color:inherit;padding:0}
+blockquote{margin:24px 0;padding:16px 24px;background:var(--paper);border-radius:8px;border-left:4px solid var(--neon)}
+.tablewrap{overflow-x:auto;margin:24px 0}
+table{border-collapse:collapse;min-width:100%}
+th,td{border:1px solid var(--rule);padding:10px 14px;text-align:left;vertical-align:top}
+th{background:var(--paper);color:var(--ink);font-weight:600}
+footer{background:var(--forest);color:#fff;padding:64px 40px 96px}
+footer .in{max-width:800px;margin:0 auto}
+footer .label{margin:0 0 16px;color:var(--neon);font-size:.875rem;font-weight:500;letter-spacing:.143em;text-transform:uppercase}
+footer p{margin:0}
+footer a{color:#fff}
+footer a:hover{color:var(--neon)}
+@media (max-width:900px){
+header{padding:12px 16px 8px}
+.capsule{flex-direction:column;align-items:stretch;gap:8px;padding:12px 12px 8px 20px;border-radius:28px}
+nav ul{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding-bottom:4px}
+.hero{padding:64px 20px 80px}
+.ring{width:420px;height:420px;right:-200px;top:20px;opacity:.3}
+main{padding:32px 20px 64px}
+h2{margin-top:56px}
+footer{padding:48px 20px 72px}
+}
+@media (max-width:1200px){.ring{opacity:.45}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 """
+
+# Grainy ring sculpture: olive torus, off-center dark cavity, forest shadow, low-opacity noise.
+HERO_ART = (
+    '<svg class="ring" viewBox="0 0 680 680" aria-hidden="true" focusable="false"><defs>'
+    '<radialGradient id="rg" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#e9ecd9"/>'
+    '<stop offset=".5" stop-color="#b7bda5"/><stop offset="1" stop-color="#5c6650"/></radialGradient>'
+    '<radialGradient id="cv" cx=".6" cy=".35" r=".75"><stop offset="0" stop-color="#1b3a1f"/>'
+    '<stop offset="1" stop-color="#050b06"/></radialGradient>'
+    '<filter id="bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="28"/></filter>'
+    '<filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/>'
+    '<feColorMatrix type="saturate" values="0"/></filter>'
+    '<clipPath id="cp"><circle cx="340" cy="340" r="320"/></clipPath></defs>'
+    '<circle cx="360" cy="380" r="320" fill="#050b06" opacity=".7" filter="url(#bl)"/>'
+    '<circle cx="340" cy="340" r="320" fill="url(#rg)"/>'
+    '<ellipse cx="300" cy="400" rx="150" ry="135" fill="#050b06" opacity=".35" filter="url(#bl)"/>'
+    '<ellipse cx="300" cy="390" rx="140" ry="125" fill="url(#cv)"/>'
+    '<rect width="680" height="680" filter="url(#gr)" opacity=".28" clip-path="url(#cp)" style="mix-blend-mode:multiply"/>'
+    '</svg>')
 
 MARK = ('<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="4" width="28" height="18" rx="2" '
         'fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 28h16M16 22v6" stroke="currentColor" '
@@ -174,7 +237,10 @@ def page_html(slug, title, desc, body, prefix="", canonical=None, noindex=False)
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
         f"<title>{esc(title)}</title>",
         f'<meta name="description" content="{esc(desc)}">',
-        '<meta name="color-scheme" content="light dark">',
+        '<meta name="color-scheme" content="light">',
+        '<link rel="preconnect" href="https://fonts.googleapis.com">',
+        '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+        f'<link rel="stylesheet" href="{FONTS}">',
         f'<meta property="og:title" content="{esc(title)}">',
         f'<meta property="og:description" content="{esc(desc)}">',
         '<meta property="og:type" content="website">',
@@ -184,13 +250,22 @@ def page_html(slug, title, desc, body, prefix="", canonical=None, noindex=False)
     if noindex:
         head.append('<meta name="robots" content="noindex">')
     head.append(f'<link rel="stylesheet" href="{prefix}style.css">')
+    hero = ""
+    m = slug == "index" and re.match(r"(<h1[^>]*>)(.*?)</h1>\n(<p>.*?</p>)\n?(.*)", body, re.S)
+    if m:  # the home page opens with a hero built from the Markdown h1 and first paragraph
+        h1_open, h1_text, lead, body = m.groups()
+        h1_text = re.sub(r"((?:Without|With) .+)$", r"<span>\1</span>", h1_text)
+        hero = (f'<section class="hero">{HERO_ART}<div class="in">{h1_open}{h1_text}</h1>\n{lead}\n'
+                f'<div class="cta"><a class="btn lead" href="{prefix}install.html">Install</a>'
+                f'<a class="btn glass" href="{prefix}limitations.html">Read the limitations</a></div></div></section>\n')
     return (f'<!doctype html>\n<html lang="en">\n<head>\n{chr(10).join(head)}\n</head>\n<body>\n'
             f'<a class="skip" href="#main">Skip to content</a>\n'
-            f'<header><a class="brand" href="{prefix}index.html">{MARK}<span>backdesk</span></a>\n'
-            f'<nav aria-label="Documentation"><ul>{nav}</ul></nav></header>\n'
-            f'<main id="main">\n{body}\n</main>\n'
-            f'<footer><p>backdesk 0.1.0, prerelease. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. '
-            f'See <a href="{prefix}limitations.html">limitations</a>.</p></footer>\n</body>\n</html>\n')
+            f'<header><div class="capsule"><a class="brand" href="{prefix}index.html">{MARK}<span>backdesk</span></a>\n'
+            f'<nav aria-label="Documentation"><ul>{nav}</ul></nav></div></header>\n'
+            f'{hero}<main id="main">\n{body}\n</main>\n'
+            f'<footer><div class="in"><p class="label">Prerelease</p>'
+            f'<p>backdesk 0.2.0, prerelease. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. '
+            f'See <a href="{prefix}limitations.html">limitations</a>.</p></div></footer>\n</body>\n</html>\n')
 
 
 def plain(md, url):
@@ -224,7 +299,7 @@ def build():
     links = "".join(f"- [{label}]({BASE_URL}{s}.txt): {desc}\n" for s, label, _, desc in PAGES)
     (OUT / "llms.txt").write_text(
         "# backdesk\n\n> " + PAGES[0][3] + "\n\n"
-        "Version 0.1.0, prerelease. Install: irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1 | iex. Tested on one Windows 11 Home machine. Source: https://github.com/pithpusher/backdesk\n\n"
+        "Version 0.2.0, prerelease. Install: irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1 | iex. Tested on one Windows 11 Home machine. Source: https://github.com/pithpusher/backdesk\n\n"
         "## Docs\n\n" + links, encoding="utf-8")
 
 

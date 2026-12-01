@@ -3,7 +3,11 @@ using System.Text.Json.Nodes;
 namespace Backdesk.Core;
 
 /// <summary>Opaque backend session handle. Workflow code only reads the ids.</summary>
-public sealed record SessionHandle(string SessionId, string DesktopName);
+public sealed record SessionHandle(string SessionId, string DesktopName)
+{
+    /// <summary>Backend mode for this session when it differs from the backend's name (for example "visible-desktop").</summary>
+    public string? Mode { get; init; }
+}
 
 /// <summary>An isolated place where apps run. One implementation per OS mechanism.</summary>
 public interface ISessionBackend

@@ -5,7 +5,10 @@ using Backdesk.Core;
 
 namespace Backdesk.Windows;
 
-/// <summary>Windows backend: each session is a hidden Win32 desktop (CreateDesktop) driven by posted messages.</summary>
+/// <summary>
+/// Windows backend driven by posted messages. Each session runs its apps on the user's own desktop (visible, the default)
+/// or on a hidden Win32 desktop (CreateDesktop). Either way input never goes through the user's cursor or keyboard.
+/// </summary>
 public sealed class HiddenDesktopBackend : ISessionBackend, ICapture, IInput, IAccessibility, IHumanControl, IDisposable
 {
     private readonly ConcurrentDictionary<string, WinSession> _sessions = new();
@@ -25,6 +28,23 @@ public sealed class HiddenDesktopBackend : ISessionBackend, ICapture, IInput, IA
 
     public BackendSet AsSet() => new(this, this, this, this, this);
 
+    /// <summary>Raised before a pointer action in a visible session: session id, screen x, screen y, and whether it presses.</summary>
+    public event Action<string, int, int, bool>? Pointer;
+
+    /// <summary>Top-level windows of all visible sessions, topmost first (read-only Win32 calls; any thread on the user's desktop).</summary>
+    public IReadOnlyList<WindowRef> VisibleSessionWindows() =>
+        [.. _sessions.Values.Where(s => s.Visible).SelectMany(s =>
+        {
+            try
+            {
+                return Windowing.List(s);
+            }
+            catch (BackdeskException)
+            {
+                return [];
+            }
+        })];
+
     /// <summary>Makes the process per-monitor DPI aware (v2). Call once at startup.</summary>
     public static void EnableDpiAwareness() => Native.SetProcessDpiAwarenessContext(Native.DpiAwarenessPerMonitorV2);
 
@@ -32,7 +52,7 @@ public sealed class HiddenDesktopBackend : ISessionBackend, ICapture, IInput, IA
     {
         var s = WinSession.Create(sessionId, spec);
         _sessions[sessionId] = s;
-        return Task.FromResult(new SessionHandle(sessionId, s.DesktopName));
+        return Task.FromResult(new SessionHandle(sessionId, s.DesktopName) { Mode = s.Visible ? "visible-desktop" : null });
     }
 
     public async Task StopAsync(SessionHandle session)
@@ -82,10 +102,10 @@ public sealed class HiddenDesktopBackend : ISessionBackend, ICapture, IInput, IA
         Capturer.ToFrame(await CompositeAsync(Get(session), ct), crop);
 
     public Task<InputResult> ClickAsync(SessionHandle session, long hwnd, int x, int y, MouseButton button, CancellationToken ct) =>
-        On(session, s => PostedInput.Click(s, (IntPtr)hwnd, x, y, button, false), ct);
+        Pointing(session, hwnd, x, y, true, () => On(session, s => PostedInput.Click(s, (IntPtr)hwnd, x, y, button, false), ct));
 
     public Task<InputResult> DoubleClickAsync(SessionHandle session, long hwnd, int x, int y, MouseButton button, CancellationToken ct) =>
-        On(session, s => PostedInput.Click(s, (IntPtr)hwnd, x, y, button, true), ct);
+        Pointing(session, hwnd, x, y, true, () => On(session, s => PostedInput.Click(s, (IntPtr)hwnd, x, y, button, true), ct));
 
     public Task<InputResult> TypeTextAsync(SessionHandle session, long hwnd, string text, CancellationToken ct) =>
         On(session, s => PostedInput.TypeText(s, (IntPtr)hwnd, text), ct);
@@ -94,16 +114,16 @@ public sealed class HiddenDesktopBackend : ISessionBackend, ICapture, IInput, IA
         On(session, s => PostedInput.Key(s, (IntPtr)hwnd, key, modifiers), ct);
 
     public Task<InputResult> ScrollAsync(SessionHandle session, long hwnd, int x, int y, int deltaX, int deltaY, CancellationToken ct) =>
-        On(session, s => PostedInput.Scroll(s, (IntPtr)hwnd, x, y, deltaX, deltaY), ct);
+        Pointing(session, hwnd, x, y, false, () => On(session, s => PostedInput.Scroll(s, (IntPtr)hwnd, x, y, deltaX, deltaY), ct));
 
     public Task<InputResult> DragBeginAsync(SessionHandle session, long hwnd, int x, int y, MouseButton button, CancellationToken ct) =>
-        On(session, s => PostedInput.DragBegin(s, (IntPtr)hwnd, x, y, button), ct);
+        Pointing(session, hwnd, x, y, true, () => On(session, s => PostedInput.DragBegin(s, (IntPtr)hwnd, x, y, button), ct));
 
     public Task<InputResult> DragMoveAsync(SessionHandle session, long hwnd, int x, int y, CancellationToken ct) =>
-        On(session, s => PostedInput.DragMove(s, (IntPtr)hwnd, x, y), ct);
+        Pointing(session, hwnd, x, y, true, () => On(session, s => PostedInput.DragMove(s, (IntPtr)hwnd, x, y), ct));
 
     public Task<InputResult> DragEndAsync(SessionHandle session, long hwnd, int x, int y, bool cancel, CancellationToken ct) =>
-        On(session, s => PostedInput.DragEnd(s, (IntPtr)hwnd, x, y, cancel), ct);
+        Pointing(session, hwnd, x, y, false, () => On(session, s => PostedInput.DragEnd(s, (IntPtr)hwnd, x, y, cancel), ct));
 
     public Task ReleaseAllAsync(SessionHandle session) =>
         _sessions.TryGetValue(session.SessionId, out var s)
@@ -140,7 +160,7 @@ public sealed class HiddenDesktopBackend : ISessionBackend, ICapture, IInput, IA
         }
 
         // joined to the session desktop for the same reason as set_text below: any input a UIA client synthesizes then fails instead of reaching the host
-        return await s.Helpers.RunAsync("uia invoke " + nodeId, () => UiaTree.Invoke((IntPtr)hwnd, nodeId), 8000, ErrorCodes.CaptureTimeout, ct, joinDesktop: true);
+        return await s.Sandboxed.RunAsync("uia invoke " + nodeId, () => UiaTree.Invoke((IntPtr)hwnd, nodeId), 8000, ErrorCodes.CaptureTimeout, ct, joinDesktop: true);
     }
 
     /// <summary>
@@ -156,7 +176,7 @@ public sealed class HiddenDesktopBackend : ISessionBackend, ICapture, IInput, IA
             {
                 // joined to the session desktop: measured, SetValue from a thread on the human's desktop injected 2 keyboard events
                 // into the host input stream per call (UIA client code); off the input desktop such injection fails instead
-                if (await s.Helpers.RunAsync("uia set " + nodeId, () => UiaTree.SetText((IntPtr)hwnd, nodeId, text), 8000, ErrorCodes.CaptureTimeout, ct, joinDesktop: true) is { } r)
+                if (await s.Sandboxed.RunAsync("uia set " + nodeId, () => UiaTree.SetText((IntPtr)hwnd, nodeId, text), 8000, ErrorCodes.CaptureTimeout, ct, joinDesktop: true) is { } r)
                 {
                     return r;
                 }
@@ -174,6 +194,11 @@ public sealed class HiddenDesktopBackend : ISessionBackend, ICapture, IInput, IA
     {
         var exe = GuardExe ?? throw new BackdeskException(ErrorCodes.Unsupported, "Takeover needs the backdesk executable (guard).");
         var s = Get(session);
+        if (s.Visible)
+        {
+            throw new BackdeskException(ErrorCodes.Unsupported, "This session's windows are already on your desktop: click one to use it. Agent input to a window you are in is refused until you switch away.");
+        }
+
         if (_guards.ContainsKey(s.Id))
         {
             throw new BackdeskException(ErrorCodes.HumanInControl, $"A takeover of session {s.Id} is already running.");
@@ -204,6 +229,16 @@ public sealed class HiddenDesktopBackend : ISessionBackend, ICapture, IInput, IA
                 s.Dispose();
             }
         }
+    }
+
+    private Task<InputResult> Pointing(SessionHandle h, long hwnd, int x, int y, bool press, Func<Task<InputResult>> act)
+    {
+        if (Pointer is { } handler && Get(h).Visible && Native.GetWindowRect((IntPtr)hwnd, out var r))
+        {
+            handler(h.SessionId, r.Left + x, r.Top + y, press);
+        }
+
+        return act();
     }
 
     private WinSession Get(SessionHandle h) =>

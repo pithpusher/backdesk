@@ -18,7 +18,7 @@ internal sealed class ViewerForm : Form
     };
 
     private readonly Button _pause = ViewerTheme.FlatButton("Pause", ViewerTheme.Text);
-    private readonly Button _takeover = ViewerTheme.FlatButton("Take Over", ViewerTheme.Accent);
+    private readonly Button _takeover = ViewerTheme.PrimaryButton("Take Over");
     private readonly Button _handback = ViewerTheme.FlatButton("Hand Back", ViewerTheme.Green);
     private readonly Button _stop = ViewerTheme.FlatButton("Stop Session", ViewerTheme.Red);
     private readonly Button _fit = ViewerTheme.FlatButton("Fit to Apps", ViewerTheme.Text);
@@ -231,7 +231,7 @@ internal sealed class ViewerForm : Form
         _pause.Enabled = _takeover.Enabled = _stop.Enabled = live;
         _pause.Text = state == SessionStates.Paused ? "Resume" : "Pause";
         _handback.Visible = state is SessionStates.AwaitingHuman or SessionStates.HumanControl;
-        _takeover.Visible = state != SessionStates.HumanControl;
+        _takeover.Visible = state != SessionStates.HumanControl && (string?)info?["backend"] != "visible-desktop"; // visible sessions are already on your screen
         Text = info is null ? "backdesk viewer" : $"backdesk viewer: {ViewerTheme.Status(info).Label}";
 
         if (png is not null)
@@ -281,12 +281,12 @@ internal sealed class ViewerForm : Form
     {
         g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-        using var brand = ViewerTheme.Ui(14f, FontStyle.Bold);
+        using var brand = ViewerTheme.Display(17f);
         using var small = ViewerTheme.Ui(9f);
         using var text = new SolidBrush(ViewerTheme.Text);
         using var muted = new SolidBrush(ViewerTheme.Muted);
         using (var mark = new SolidBrush(ViewerTheme.Accent))
-        using (var box = ViewerTheme.Rounded(new RectangleF(18, 18, 30, 30), 7))
+        using (var box = ViewerTheme.Rounded(new RectangleF(18, 18, 30, 30), 15))
         {
             g.FillPath(mark, box);
         }
@@ -296,7 +296,7 @@ internal sealed class ViewerForm : Form
             g.FillRectangle(inner, 25, 25, 16, 11);
         }
 
-        g.DrawString("backdesk", brand, text, 58, 13);
+        g.DrawString("BACKDESK", brand, text, 58, 11);
         var sub = _sessionId is null ? "No session" : $"Session {_sessionId}   {(_pinned is null ? "Following new sessions" : "Pinned")}";
         g.DrawString(sub, small, muted, 60, 40);
 

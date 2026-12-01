@@ -46,7 +46,7 @@ public sealed class McpTests(DaemonFixture f)
 
     private JsonObject Spec() => new()
     {
-        ["allowedApps"] = new JsonArray(f.FixtureExe), ["readableFolders"] = new JsonArray(f.Work), ["writableFolders"] = new JsonArray(f.Work), ["idleSeconds"] = 120,
+        ["allowedApps"] = new JsonArray(f.FixtureExe), ["readableFolders"] = new JsonArray(f.Work), ["writableFolders"] = new JsonArray(f.Work), ["idleSeconds"] = 120, ["desktop"] = "hidden",
     };
 
     private async Task<FixtureApp> Launch(McpClient c, string session, string lease, string mode)

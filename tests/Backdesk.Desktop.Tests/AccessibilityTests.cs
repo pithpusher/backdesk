@@ -52,7 +52,7 @@ public sealed class AccessibilityTests(DaemonFixture f)
     public async Task Win32_accessibility_option_skips_uia()
     {
         await using var c = await f.Connect();
-        var info = await c.Ok("session_start", new JsonObject { ["allowedApps"] = new JsonArray(f.FixtureExe), ["accessibility"] = "win32" });
+        var info = await c.Ok("session_start", new JsonObject { ["allowedApps"] = new JsonArray(f.FixtureExe), ["accessibility"] = "win32", ["desktop"] = "hidden" });
         var id = (string)info["sessionId"]!;
         var lease = (string)(await c.Ok("lease_acquire", new JsonObject { ["sessionId"] = id }))["leaseId"]!;
         var tag = Path.Combine(f.Work, "w32-" + Guid.NewGuid().ToString("N")[..6]);

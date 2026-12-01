@@ -9,19 +9,24 @@ namespace Backdesk.Cli;
 /// <summary>Colors, fonts and the plain-language text the viewer shows.</summary>
 internal static class ViewerTheme
 {
-    public static readonly Color Back = Color.FromArgb(13, 17, 23);
-    public static readonly Color Panel = Color.FromArgb(22, 27, 34);
-    public static readonly Color Raised = Color.FromArgb(33, 38, 45);
-    public static readonly Color Line = Color.FromArgb(48, 54, 61);
-    public static readonly Color Text = Color.FromArgb(230, 237, 243);
-    public static readonly Color Muted = Color.FromArgb(139, 148, 158);
-    public static readonly Color Accent = Color.FromArgb(88, 166, 255);
-    public static readonly Color Green = Color.FromArgb(63, 185, 80);
-    public static readonly Color Amber = Color.FromArgb(210, 153, 34);
-    public static readonly Color Orange = Color.FromArgb(240, 136, 62);
-    public static readonly Color Red = Color.FromArgb(248, 81, 73);
+    // forest stage, forest ink panels, moss raised fills, one electric-leaf accent
+    public static readonly Color Back = Color.FromArgb(0x12, 0x23, 0x14);
+    public static readonly Color Panel = Color.FromArgb(0x1B, 0x30, 0x1E);
+    public static readonly Color Raised = Color.FromArgb(0x27, 0x3F, 0x2B);
+    public static readonly Color Line = Color.FromArgb(0x3E, 0x5B, 0x43);
+    public static readonly Color Text = Color.White;
+    public static readonly Color Muted = Color.FromArgb(0xB7, 0xBD, 0xA5);
+    public static readonly Color Accent = Color.FromArgb(0x68, 0xEF, 0x3F);
+    public static readonly Color AccentInk = Color.FromArgb(0x27, 0x3F, 0x2B);
+    public static readonly Color Green = Color.FromArgb(0x68, 0xEF, 0x3F);
+    public static readonly Color Amber = Color.FromArgb(0xF2, 0xC9, 0x4C);
+    public static readonly Color Orange = Color.FromArgb(0xFF, 0x9F, 0x5A);
+    public static readonly Color Red = Color.FromArgb(0xFF, 0x6B, 0x5E);
 
     public static Font Ui(float size, FontStyle style = FontStyle.Regular) => new("Segoe UI", size, style);
+
+    /// <summary>Condensed heavy display face for the brand and big status lines (Bahnschrift ships with Windows 10 and 11).</summary>
+    public static Font Display(float size) => new("Bahnschrift SemiBold Condensed", size);
 
     public static Font Mono(float size) => new("Cascadia Mono", size);
 
@@ -118,11 +123,27 @@ internal static class ViewerTheme
         var b = new Button
         {
             Text = text, AutoSize = true, FlatStyle = FlatStyle.Flat, BackColor = Raised, ForeColor = fore,
-            Font = Ui(9.5f, FontStyle.Bold), Padding = new Padding(10, 4, 10, 4), Margin = new Padding(0, 0, 8, 0), Cursor = Cursors.Hand,
+            Font = Ui(9.5f, FontStyle.Bold), Padding = new Padding(14, 5, 14, 5), Margin = new Padding(0, 0, 8, 0), Cursor = Cursors.Hand,
         };
-        b.FlatAppearance.BorderColor = Line;
+        b.FlatAppearance.BorderSize = 0;
         b.FlatAppearance.MouseOverBackColor = Line;
+        b.SizeChanged += (_, _) => Capsule(b);
         return b;
+    }
+
+    /// <summary>Neon capsule for the one lead action.</summary>
+    public static Button PrimaryButton(string text)
+    {
+        var b = FlatButton(text, AccentInk);
+        b.BackColor = Accent;
+        b.FlatAppearance.MouseOverBackColor = Color.FromArgb(0x32, 0xD2, 0x00);
+        return b;
+    }
+
+    private static void Capsule(Control c)
+    {
+        using var path = Rounded(new RectangleF(0, 0, c.Width, c.Height), c.Height / 2f);
+        c.Region = new Region(path);
     }
 
     /// <summary>Dark title bar (Windows 10 2004+ / 11); ignored where unsupported.</summary>
