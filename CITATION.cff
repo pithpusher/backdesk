@@ -4,7 +4,7 @@ title: "backdesk: background Windows desktop automation for AI agents over MCP"
 type: software
 authors:
   - alias: pithpusher
-version: 0.2.0
+version: 0.2.1
 license: Apache-2.0
 repository-code: "https://github.com/pithpusher/backdesk"
 url: "https://pithpusher.github.io/backdesk/"

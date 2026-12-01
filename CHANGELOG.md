@@ -2,6 +2,12 @@
 
 All notable changes are listed here. The format follows Keep a Changelog. Versions follow Semantic Versioning.
 
+## [0.2.1] - 2026-12-01
+
+### Changed
+
+- The agent window glow has square corners: a 2 px solid edge with a square fade inward.
+
 ## [0.2.0] - 2026-12-01
 
 ### Added

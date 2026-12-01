@@ -2,7 +2,7 @@ https://pithpusher.github.io/backdesk/limitations.html
 
 # backdesk Limitations and Untested Configurations
 
-backdesk 0.2.0 has been tested on one Windows 11 Home machine. It delivers input as posted messages and control calls, not as hardware input, so some apps will not respond. Elevated windows cannot be driven. This page lists what is known not to work and what has not been tried.
+backdesk 0.2.1 has been tested on one Windows 11 Home machine. It delivers input as posted messages and control calls, not as hardware input, so some apps will not respond. Elevated windows cannot be driven. This page lists what is known not to work and what has not been tried.
 
 ## Tested on One Machine
 

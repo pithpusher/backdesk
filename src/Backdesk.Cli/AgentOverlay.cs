@@ -191,19 +191,16 @@ internal sealed class AgentOverlay : IDisposable
         {
             var bmp = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppArgb);
             using var g = Graphics.FromImage(bmp);
-            g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(Color.Transparent);
-            for (var i = Depth; i >= 1; i--)
+            // square 1 px rings, no anti-aliasing: hard right-angle corners
+            for (var i = 0; i < Depth + 2; i++)
             {
-                var t = 1f - (i - 1) / (float)Depth; // 1 at the edge, fading inward
-                using var pen = new Pen(Color.FromArgb((int)(150 * t * t), Neon), 1f);
-                using var path = Rounded(new RectangleF(i - 0.5f, i - 0.5f, size.Width - 2 * i + 1, size.Height - 2 * i + 1), Math.Max(2, 9 - i / 3f));
-                g.DrawPath(pen, path);
+                var t = i < 2 ? 1f : 1f - (i - 2) / (float)Depth; // 2 px solid edge, then fading inward
+                var alpha = i < 2 ? 255 : (int)(150 * t * t);
+                using var pen = new Pen(Color.FromArgb(alpha, Neon), 1f);
+                g.DrawRectangle(pen, i, i, size.Width - 2 * i - 1, size.Height - 2 * i - 1);
             }
 
-            using var edge = new Pen(Neon, 2f);
-            using var outer = Rounded(new RectangleF(1, 1, size.Width - 2, size.Height - 2), 8);
-            g.DrawPath(edge, outer);
             return bmp;
         }
     }
@@ -300,17 +297,6 @@ internal sealed class AgentOverlay : IDisposable
         }
     }
 
-    private static GraphicsPath Rounded(RectangleF r, float radius)
-    {
-        var d = radius * 2;
-        var p = new GraphicsPath();
-        p.AddArc(r.X, r.Y, d, d, 180, 90);
-        p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
-        p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
-        p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
-        p.CloseFigure();
-        return p;
-    }
 }
 
 /// <summary>Win32 calls for the overlay. None of them send input.</summary>

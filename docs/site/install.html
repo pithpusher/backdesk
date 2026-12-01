@@ -30,7 +30,7 @@
 <ol><li>Downloads <code>backdesk-win-x64.zip</code> and <code>SHA256SUMS.txt</code> from the latest GitHub release.</li><li>Checks the zip&#x27;s SHA-256 against <code>SHA256SUMS.txt</code> and stops without installing if they differ.</li><li>Unpacks <code>backdesk.exe</code> into <code>%LOCALAPPDATA%\Programs\backdesk</code>.</li><li>Adds that folder to your user PATH (not the system PATH).</li><li>Runs <code>backdesk doctor</code>, then prints the lines that connect Codex and Claude Code.</li></ol>
 <p>Open a new terminal afterward so <code>backdesk</code> works by name. Run the same line again to update.</p>
 <p>Options, passed by running the script as a script block:</p>
-<pre><code>&amp; ([scriptblock]::Create((irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1))) -Version v0.2.0 -NoPath</code></pre>
+<pre><code>&amp; ([scriptblock]::Create((irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1))) -Version v0.2.1 -NoPath</code></pre>
 <p><code>-Version</code> picks a release tag, <code>-InstallDir</code> picks the folder, <code>-NoPath</code> skips the PATH change, <code>-NoDoctor</code> skips the doctor, and <code>-Uninstall</code> removes the folder and the PATH entry. Session data in <code>%LOCALAPPDATA%\backdesk</code> is kept on uninstall.</p>
 <p>The exe is not code-signed. Read the script before you run it if you prefer; it is about 90 lines.</p>
 <h2 id="manual-download">Manual Download</h2>
@@ -57,6 +57,6 @@
 <h2 id="related">Related</h2>
 <p><a href="api.html">API reference</a>, <a href="permissions-privacy.html">permissions and privacy</a>, <a href="limitations.html">limitations</a>.</p>
 </main>
-<footer><div class="in"><p class="label">Prerelease</p><p>backdesk 0.2.0, prerelease. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. See <a href="limitations.html">limitations</a>.</p></div></footer>
+<footer><div class="in"><p class="label">Prerelease</p><p>backdesk 0.2.1, prerelease. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. See <a href="limitations.html">limitations</a>.</p></div></footer>
 </body>
 </html>
