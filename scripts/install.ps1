@@ -2,7 +2,7 @@
 #
 #   irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1 | iex
 #
-# Downloads the latest release zip and SHA256SUMS.txt from GitHub, checks the zip's SHA-256,
+# Downloads the newest release zip and SHA256SUMS.txt from GitHub, checks the zip's SHA-256,
 # unpacks backdesk.exe into %LOCALAPPDATA%\Programs\backdesk, adds that folder to your user PATH
 # and runs `backdesk doctor`. Uninstall:
 #
@@ -40,7 +40,9 @@ if (-not [Environment]::Is64BitOperatingSystem -or $env:PROCESSOR_ARCHITECTURE -
     throw 'backdesk ships for Windows x64 only. ARM64 is untested.'
 }
 
-$base = if ($Version -eq 'latest') { "https://github.com/$repo/releases/latest/download" } else { "https://github.com/$repo/releases/download/$Version" }
+# releases/latest skips prereleases, so ask the API for the newest published release of any kind.
+if ($Version -eq 'latest') { $Version = (Invoke-RestMethod -UseBasicParsing "https://api.github.com/repos/$repo/releases?per_page=1")[0].tag_name }
+$base = "https://github.com/$repo/releases/download/$Version"
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("backdesk-install-" + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $tmp | Out-Null
 try {
