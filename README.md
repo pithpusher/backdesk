@@ -1,10 +1,23 @@
-# backdesk
+# backdesk: Let AI Agents Use Windows Apps Without Taking Your Mouse
 
-backdesk is a local Windows worker that lets an MCP client such as Codex or Claude Code operate desktop apps on a separate hidden Win32 desktop. You keep your own keyboard, mouse and monitors while it works.
+**backdesk is an open-source MCP server for Windows that lets AI agents such as Codex and Claude Code operate desktop apps on a separate hidden desktop, so you keep your own keyboard, mouse and monitors while the agent works.** It runs locally, sends no hardware input, and never falls back to your screen.
+
+[Documentation](https://pithpusher.github.io/backdesk/) · [Install](https://pithpusher.github.io/backdesk/install.html) · [Codex setup](docs/pages/codex-setup.md) · [Claude setup](docs/pages/claude-setup.md) · [Limitations](docs/pages/limitations.md)
+
+![The backdesk viewer: a live frame of the hidden agent desktop with a form being filled, a "Right Now" card showing the current action, and an activity list of recent clicks and typing](docs/images/viewer.png)
+
+*`backdesk view` shows what the agent is doing on its hidden desktop. You can pause it, take over, or stop the session.*
 
 **Status: version 0.1.0, unreleased.** Everything here was tested on one Windows 11 Home machine (26H2, build 10.0.26300.9974). The MCP protocol was exercised with the official MCP C# SDK client and with Codex CLI 0.172.0. Runs from the real Claude clients are pending.
 
-## Quick start
+## What It Does
+
+- Starts apps on a hidden Win32 desktop that is never shown on your monitors, and drives them with window messages and UI Automation.
+- Gives an MCP client 19 tools: sessions, leases, app launch, window list, observe (screenshot plus UI tree), wait, click, type, keys, scroll, drag, invoke and set text.
+- Checks before every input that the target window is on the agent desktop, and returns a receipt of what it sent and what changed.
+- Lets you watch live with `backdesk view`, and take over the agent desktop when it needs you.
+
+## Quick Start
 
 1. Build the exe (`powershell -File scripts/package.ps1`; needs the .NET SDK, 10.0.303 was used) and check the machine:
 
@@ -22,7 +35,7 @@ On the test machine every check passed and the report said `"supported": "verifi
    Setup details: [Codex](docs/pages/codex-setup.md), [Claude](docs/pages/claude-setup.md). The Codex setup was run with Codex CLI 0.172.0 (transcript in `bench/results/`). The Claude setups are documented but not yet run with the real clients.
 3. Start a session, run a workflow, stop. The next section does this from the CLI, which is the part that was run for this README.
 
-## Sample workflow (real output)
+## Sample Workflow (Real Output)
 
 This is the fixture form workflow through `backdesk call --hold`, one JSON line in and one out. Output is trimmed. Paths and ids are placeholders. The fixture is a small test app in this repository; it is not shipped.
 
@@ -79,7 +92,7 @@ The receipt says what was dispatched. It also lists what backdesk did not verify
 
 Third-party apps run: 7-Zip File Manager 25.01 and LibreOffice Calc 25.8.2.2 (scripts in `examples/third-party`). Nothing else has been run.
 
-## How input works
+## How Input Works
 
 - Input is posted window messages and Win32 or UI Automation control calls to windows on the hidden desktop. It is not hardware-level input. backdesk never calls `SendInput`, `mouse_event`, `keybd_event` or `SetCursorPos`.
 - Apps that read raw input or poll physical key state (games, some Chromium, Electron and WinUI apps) may not respond. If an action cannot be delivered in the background, you get an error. It never falls back to your desktop.
@@ -91,8 +104,38 @@ Third-party apps run: 7-Zip File Manager 25.01 and LibreOffice Calc 25.8.2.2 (sc
 - Limitations and untested list: [docs/pages/limitations.md](docs/pages/limitations.md)
 - Permissions and privacy: [docs/pages/permissions-privacy.md](docs/pages/permissions-privacy.md)
 - Benchmarks: [docs/pages/benchmarks.md](docs/pages/benchmarks.md)
-- Documentation site: build with `python scripts/build-docs.py` (output in `docs/site`)
+- Documentation site: https://pithpusher.github.io/backdesk/ (built from `docs/pages` with `python scripts/build-docs.py`)
 - Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+
+## FAQ
+
+### Can Codex or Claude Code Use Windows Desktop Apps Without Moving My Mouse?
+
+Yes, with backdesk. The apps run on a separate hidden desktop and receive posted window messages and UI Automation calls. In the measured run of 100 operations, the host desktop saw 0 injected keyboard and 0 injected mouse events ([benchmarks](docs/pages/benchmarks.md)).
+
+### Does backdesk Work on Windows 11 Home?
+
+Yes. It was built and tested on Windows 11 Home. It does not need Remote Desktop hosting, Windows Sandbox or Hyper-V, which Home does not have ([Windows Home notes](docs/pages/windows-home.md)).
+
+### Which MCP Clients Does It Support?
+
+Any client that runs a stdio MCP server. The command is `backdesk mcp`. Codex CLI 0.172.0 was run end to end. Claude Code and Claude Desktop setups are documented but not yet run with the real clients.
+
+### Which Apps Work?
+
+Classic Win32 and WinForms apps work best. 7-Zip File Manager and LibreOffice Calc were run. Apps that read raw input or poll physical key state, such as games and some Chromium, Electron and WinUI apps, may not respond. See [limitations](docs/pages/limitations.md).
+
+### Is backdesk a Security Sandbox?
+
+No. Apps run as your Windows user with your files and network. backdesk keeps input off your desktop; it does not contain untrusted software. Use a virtual machine or a separate account for that ([permissions and privacy](docs/pages/permissions-privacy.md)).
+
+### Can I See What the Agent Is Doing?
+
+Yes. `backdesk view` opens a window with a live frame of the agent desktop, the current action, and recent activity. It has Pause, Take Over and Stop buttons.
+
+### How Is It Different From Other Computer-Use Tools?
+
+Many computer-use tools send input to the desktop you are using, so you cannot use the PC at the same time; OpenAI's docs say Codex computer use on Windows "runs on the active desktop". backdesk never calls `SendInput`, `mouse_event`, `keybd_event` or `SetCursorPos`. A comparison with six other projects is on the [compare page](docs/pages/compare.md).
 
 ## License
 

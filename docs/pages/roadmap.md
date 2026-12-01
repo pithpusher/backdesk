@@ -1,4 +1,4 @@
-# backdesk roadmap: planned features that are not built
+# backdesk Roadmap: Planned Features That Are Not Built
 
 These are ideas for after the first verified release. **None of them is built.** They are listed with the benefit, what must exist first, and the test that would show each one works. Order is not a promise, and none has a date.
 
@@ -14,7 +14,7 @@ These are ideas for after the first verified release. **None of them is built.**
 | VM worker | Stronger isolation than a hidden desktop. | A guest OS, a way to run input and capture inside it; on Windows Home the hypervisor options are not confirmed ([Windows Home](windows-home.html)). | The doctor and desktop suite pass inside the guest. | not built |
 | RDP child-session backend | Real input inside an isolated session on editions that can host it. | Pro or higher (Home cannot host Remote Desktop); other projects report that enabling child sessions needs a one-time elevation ([Microsoft docs](https://learn.microsoft.com/en-us/windows/win32/termserv/child-sessions)). | The desktop suite passes on a Pro machine with real input, and your cursor and foreground stay unchanged. | not built |
 
-## Rules for moving an item to "built"
+## Rules for Moving an Item to "Built"
 
 - It needs a passing desktop-suite run with the OS build and app version written down (the two test tiers are described in CONTRIBUTING.md in the repository).
 - The [limitations](limitations.html) and [compare](compare.html) pages change in the same commit.

@@ -1,8 +1,8 @@
-# Install backdesk and run backdesk doctor
+# Install backdesk and Run backdesk Doctor
 
 backdesk 0.1.0 is not published. For now you build it or use a zip you built yourself. After install, run `backdesk doctor` to check that your machine can create a hidden desktop and capture its windows.
 
-## Get the program
+## Get the Program
 
 backdesk packages as a self-contained single-file win-x64 exe. The test machine's zip is about 45 MB. No release exists yet, so build it.
 
@@ -16,7 +16,7 @@ The script publishes the CLI project, zips `backdesk.exe` into `artifacts/backde
 
 Put `backdesk.exe` in a folder you control. Below, `<path-to>` stands for that folder.
 
-## Run the doctor
+## Run the Doctor
 
 ```
 <path-to>\backdesk.exe doctor
@@ -26,7 +26,7 @@ The doctor checks the OS, that the input desktop can be read, that backdesk impo
 
 If a check fails, read [recovery](recovery.html). When the repository is public, attach the whole output to a compatibility report issue.
 
-## First session from the CLI
+## First Session From the CLI
 
 The CLI talks to a local daemon. The daemon starts on first use. A lease belongs to one connection, so use `--hold` to keep one connection open for several calls.
 
@@ -43,7 +43,7 @@ With `--hold` you write one JSON request per line on standard input and read one
 
 [Examples](examples.html) has a full workflow with the actual replies. Stop the daemon with `backdesk daemon-stop`.
 
-## Connect an agent
+## Connect an Agent
 
 - [Codex setup](codex-setup.html)
 - [Claude setup](claude-setup.html)

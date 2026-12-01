@@ -1,8 +1,8 @@
-# backdesk examples: fixture form, 7-Zip, LibreOffice Calc and untested patterns
+# backdesk Examples: Fixture Form, 7-Zip, LibreOffice Calc and Untested Patterns
 
 The fixture form workflow below was run through the CLI and the output is real, trimmed, with machine paths and ids replaced by placeholders. The 7-Zip and LibreOffice Calc scripts were run and passed. The patterns at the end were not run.
 
-## Fixture form workflow (run, CLI)
+## Fixture Form Workflow (Run, CLI)
 
 The fixture is a small Windows Forms test app in this repository. It is not shipped. This run used `backdesk call --hold`, which keeps one connection open so the lease persists. Each request is one JSON line on standard input. Each reply is one JSON line. Replies are shown trimmed.
 
@@ -88,13 +88,13 @@ The file the fixture wrote:
 
 Then stop the daemon with `backdesk daemon-stop`. The app ran on the session's hidden desktop.
 
-## 7-Zip File Manager 25.01 (run, passed)
+## 7-Zip File Manager 25.01 (Run, Passed)
 
 Script: `examples/third-party/sevenzip.py` (Python standard library; helper `bd.py`). Usage: `python sevenzip.py <backdesk.exe> <7zFM.exe> <work-folder containing a.txt>`.
 
 Verified: F7 opens the new-folder dialog, typing a name and pressing Enter creates the folder on disk. Selecting a file, clicking the toolbar Add button by coordinates, and pressing Enter in the "Add to Archive" dialog creates `a.7z` on disk containing the file.
 
-## LibreOffice Calc 25.8.2.2 (run, passed 3 of 3)
+## LibreOffice Calc 25.8.2.2 (Run, Passed 3 of 3)
 
 Script: `examples/third-party/calc.py`. Usage: `python calc.py <backdesk.exe> <scalc.exe> <work-folder containing sheet.csv>`. It uses a separate LibreOffice profile (`-env:UserInstallation`) so a LibreOffice on your own desktop is never reused.
 
@@ -107,7 +107,7 @@ Limits seen:
 
 Nothing else has been run. Blender, Obsidian, browsers, Electron and Chromium apps, WinUI and UWP apps and games are untested.
 
-## Patterns that were not run
+## Patterns That Were Not Run
 
 These are sketches of how the operations could combine. **Untested.** Check each against your app before you rely on it, and verify the result outside the app, as the fixture run does.
 

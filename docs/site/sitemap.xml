@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://example.invalid/backdesk/index.html</loc></url>
-  <url><loc>https://example.invalid/backdesk/install.html</loc></url>
-  <url><loc>https://example.invalid/backdesk/codex-setup.html</loc></url>
-  <url><loc>https://example.invalid/backdesk/claude-setup.html</loc></url>
-  <url><loc>https://example.invalid/backdesk/windows-home.html</loc></url>
-  <url><loc>https://example.invalid/backdesk/isolation-options.html</loc></url>
-  <url><loc>https://example.invalid/backdesk/permissions-privacy.html</loc></url>
-  <url><loc>https://example.invalid/backdesk/recovery.html</loc></url>
-  <url><loc>https://example.invalid/backdesk/api.html</loc></url>
-  <url><loc>https://example.invalid/backdesk/benchmarks.html</loc></url>
-  <url><loc>https://example.invalid/backdesk/examples.html</loc></url>
-  <url><loc>https://example.invalid/backdesk/limitations.html</loc></url>
-  <url><loc>https://example.invalid/backdesk/compare.html</loc></url>
-  <url><loc>https://example.invalid/backdesk/roadmap.html</loc></url>
-  <url><loc>https://example.invalid/backdesk/release-process.html</loc></url>
+  <url><loc>https://pithpusher.github.io/backdesk/index.html</loc></url>
+  <url><loc>https://pithpusher.github.io/backdesk/install.html</loc></url>
+  <url><loc>https://pithpusher.github.io/backdesk/codex-setup.html</loc></url>
+  <url><loc>https://pithpusher.github.io/backdesk/claude-setup.html</loc></url>
+  <url><loc>https://pithpusher.github.io/backdesk/windows-home.html</loc></url>
+  <url><loc>https://pithpusher.github.io/backdesk/isolation-options.html</loc></url>
+  <url><loc>https://pithpusher.github.io/backdesk/permissions-privacy.html</loc></url>
+  <url><loc>https://pithpusher.github.io/backdesk/recovery.html</loc></url>
+  <url><loc>https://pithpusher.github.io/backdesk/api.html</loc></url>
+  <url><loc>https://pithpusher.github.io/backdesk/benchmarks.html</loc></url>
+  <url><loc>https://pithpusher.github.io/backdesk/examples.html</loc></url>
+  <url><loc>https://pithpusher.github.io/backdesk/limitations.html</loc></url>
+  <url><loc>https://pithpusher.github.io/backdesk/compare.html</loc></url>
+  <url><loc>https://pithpusher.github.io/backdesk/roadmap.html</loc></url>
+  <url><loc>https://pithpusher.github.io/backdesk/release-process.html</loc></url>
 </urlset>

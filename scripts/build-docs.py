@@ -13,8 +13,8 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
-# Change this once the public address is chosen, then rebuild. Canonical links, sitemap.xml and robots.txt use it.
-BASE_URL = "https://example.invalid/backdesk/"
+# Public address (GitHub Pages project site). Canonical links, sitemap.xml, llms.txt and robots.txt use it.
+BASE_URL = "https://pithpusher.github.io/backdesk/"
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "docs" / "pages"
@@ -22,35 +22,35 @@ OUT = ROOT / "docs" / "site"
 
 # slug, nav label, <title> text, meta description (unique per page)
 PAGES = [
-    ("index", "Home", "backdesk: run Windows desktop apps for an AI agent on a hidden desktop",
+    ("index", "Home", "backdesk: Run Windows Desktop Apps for an AI Agent on a Hidden Desktop",
      "backdesk is a local Windows worker that lets an MCP client operate desktop apps on a separate hidden desktop while you keep your keyboard, mouse and monitors."),
-    ("install", "Install", "Install backdesk and run backdesk doctor on Windows",
+    ("install", "Install", "Install backdesk and Run backdesk Doctor on Windows",
      "Download or build backdesk, run backdesk doctor to check the machine, and run a first session from the command line."),
-    ("codex-setup", "Codex setup", "Use Codex with a background Windows desktop over MCP",
+    ("codex-setup", "Codex Setup", "Use Codex With a Background Windows Desktop Over MCP",
      "Register backdesk as a stdio MCP server in the Codex config file or with codex mcp add. Status of the real Codex client run is stated on the page."),
-    ("claude-setup", "Claude setup", "Set up backdesk in Claude Code and Claude Desktop",
+    ("claude-setup", "Claude Setup", "Set up backdesk in Claude Code and Claude Desktop",
      "Add backdesk to Claude Code with claude mcp add or .mcp.json, and to Claude Desktop through claude_desktop_config.json."),
-    ("windows-home", "Windows Home", "Background desktop automation on Windows 11 Home",
+    ("windows-home", "Windows Home", "Background Desktop Automation on Windows 11 Home",
      "What works on Windows 11 Home and why Remote Desktop child sessions, Windows Sandbox and the Hyper-V role are not available there, with Microsoft sources."),
-    ("isolation-options", "Isolation options", "Hidden desktop, RDP child session or VM: isolation options compared",
+    ("isolation-options", "Isolation Options", "Hidden Desktop, RDP Child Session or VM: Isolation Options Compared",
      "Tradeoffs between a hidden Win32 desktop, an RDP child session and a virtual machine or second PC, and which of them backdesk implements today."),
-    ("permissions-privacy", "Permissions and privacy", "backdesk permissions, leases, data retention and takeover",
+    ("permissions-privacy", "Permissions and Privacy", "backdesk Permissions, Leases, Data Retention and Takeover",
      "How backdesk authorizes apps, how input leases work, what is stored and for how long, why isolation is not a sandbox, and how takeover works."),
-    ("recovery", "Recovery", "backdesk error codes, recovery behavior and troubleshooting",
+    ("recovery", "Recovery", "backdesk Error Codes, Recovery Behavior and Troubleshooting",
      "Failure codes, what backdesk does on cancel, disconnect, daemon crash, black frames and capture timeouts, and a troubleshooting table."),
-    ("api", "API", "backdesk operations reference: arguments, receipts and errors",
+    ("api", "API", "backdesk Operations Reference: Arguments, Receipts and Errors",
      "Every backdesk operation with its arguments, plus the receipt and error shapes returned over the CLI and MCP."),
-    ("benchmarks", "Benchmarks", "backdesk benchmarks: method, hardware, latency and host isolation run",
+    ("benchmarks", "Benchmarks", "backdesk Benchmarks: Method, Hardware, Latency and Host Isolation Run",
      "One measured run on one Windows 11 Home machine: method, sample sizes, latency percentiles, host isolation counters, idle use. No competitor comparison was run."),
-    ("examples", "Examples", "backdesk examples: fixture form, 7-Zip, LibreOffice Calc and untested patterns",
+    ("examples", "Examples", "backdesk Examples: Fixture Form, 7-Zip, LibreOffice Calc and Untested Patterns",
      "A fixture form workflow with real output, the 7-Zip and LibreOffice Calc scripts with what was verified, and untested sketches for other kinds of work."),
-    ("limitations", "Limitations", "backdesk limitations and untested configurations",
+    ("limitations", "Limitations", "backdesk Limitations and Untested Configurations",
      "What backdesk cannot do today: input limits, apps that may not respond, elevated windows, untested Windows editions, and the list of things not yet run."),
-    ("compare", "Compare", "backdesk compared with other Windows computer-use projects",
+    ("compare", "Compare", "backdesk Compared With Other Windows Computer-Use Projects",
      "Reported complaints about computer use on Windows mapped to requirements and tests, and a neutral feature table for six other projects, with their claims labelled as theirs."),
-    ("roadmap", "Roadmap", "backdesk roadmap: planned features that are not built",
+    ("roadmap", "Roadmap", "backdesk Roadmap: Planned Features That Are Not Built",
      "Follow-on features after the first verified release, each with the benefit, prerequisites and a test. None of them is built."),
-    ("release-process", "Release process", "backdesk release process: version, tag, draft release, checksums",
+    ("release-process", "Release Process", "backdesk Release Process: Version, Tag, Draft Release, Checksums",
      "The steps from a version bump to a published release: changelog, tag, CI draft release, checksum verification, publish."),
 ]
 
@@ -218,6 +218,12 @@ def build():
         "# GPTBot is OpenAI's training crawler. Owner's choice: uncomment one of the next two lines.\n"
         "# User-agent: GPTBot\n# Allow: /\n# Disallow: /\n\n"
         f"Sitemap: {BASE_URL}sitemap.xml\n", encoding="utf-8")
+    # llms.txt (llmstxt.org): a Markdown index for AI answer engines, pointing at the plain-text copies.
+    links = "".join(f"- [{label}]({BASE_URL}{s}.txt): {desc}\n" for s, label, _, desc in PAGES)
+    (OUT / "llms.txt").write_text(
+        "# backdesk\n\n> " + PAGES[0][3] + "\n\n"
+        "Version 0.1.0, unreleased. Tested on one Windows 11 Home machine. Source: https://github.com/pithpusher/backdesk\n\n"
+        "## Docs\n\n" + links, encoding="utf-8")
 
 
 class Probe(HTMLParser):
@@ -290,7 +296,7 @@ def check():
                 errors.append(f"{name}: broken link {h}")
             elif frag and target in probes and frag not in probes[target].ids:
                 errors.append(f"{name}: missing anchor {h}")
-    for extra in ("404.html", "sitemap.xml", "robots.txt", "style.css"):
+    for extra in ("404.html", "sitemap.xml", "robots.txt", "llms.txt", "style.css"):
         if not (OUT / extra).exists():
             errors.append(f"missing {extra}")
     for e in errors:

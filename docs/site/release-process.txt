@@ -1,14 +1,14 @@
-https://example.invalid/backdesk/release-process.html
+https://pithpusher.github.io/backdesk/release-process.html
 
-# backdesk release process: version, tag, draft release, checksums
+# backdesk Release Process: Version, Tag, Draft Release, Checksums
 
 A release goes through six steps: bump the version, update the changelog, tag, let CI build a draft release, verify the checksums, then publish by hand. Nothing has been released yet. 0.1.0 is unreleased.
 
-## Before you start
+## Before You Start
 
 - The `main` branch passes the unit-test job in CI.
 - The `desktop-suite` job has passed on a self-hosted interactive Windows runner for the commit you will tag. Record the OS build and app versions it ran on. A compatibility claim needs that run (see CONTRIBUTING.md in the repository).
-- The limitations (https://example.invalid/backdesk/limitations.html) page and the README compatibility table match what was tested.
+- The limitations (https://pithpusher.github.io/backdesk/limitations.html) page and the README compatibility table match what was tested.
 
 ## Steps
 
@@ -24,11 +24,11 @@ Get-FileHash -Algorithm SHA256 .\backdesk-win-x64.zip
 
 6. Publish. Review the release notes against the changelog, then publish the draft by hand. CI never publishes.
 
-## After publishing
+## After Publishing
 
 - Rebuild the docs with the real `BASE_URL` (see docs/README.md) and publish the site.
 - Open the next "Unreleased" section in CHANGELOG.md.
 
 ## Related
 
-Install (https://example.invalid/backdesk/install.html), roadmap (https://example.invalid/backdesk/roadmap.html), limitations (https://example.invalid/backdesk/limitations.html).
+Install (https://pithpusher.github.io/backdesk/install.html), roadmap (https://pithpusher.github.io/backdesk/roadmap.html), limitations (https://pithpusher.github.io/backdesk/limitations.html).

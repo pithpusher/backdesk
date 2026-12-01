@@ -1,12 +1,12 @@
-# What works on Windows 11 Home, and why other isolation methods do not
+# What Works on Windows 11 Home, and Why Other Isolation Methods Do Not
 
 On Windows 11 Home, backdesk uses a hidden Win32 desktop. It needs no administrator rights and no Home-blocked feature. Other isolation methods depend on Remote Desktop hosting, Windows Sandbox or the Hyper-V role, and Microsoft documents that Home does not have them.
 
-## What was tested
+## What Was Tested
 
 backdesk's hidden-desktop backend passed its unit and desktop tests on Windows 11 Home 26H2, build 10.0.26300.9974, an Insider-channel build. Creating the desktop and starting processes on it worked without administrator rights. Results are on the [benchmarks page](benchmarks.html). No other Windows edition was tested.
 
-## Why other methods are not an option on Home
+## Why Other Methods Are Not an Option on Home
 
 | Method | Home status | Source |
 |---|---|---|
@@ -18,7 +18,7 @@ Child sessions are a loopback Remote Desktop session tied to your existing sessi
 
 A third-party hypervisor such as QEMU with the Windows Hypervisor Platform may be possible on Home. QEMU documents that it needs the Windows Hypervisor Platform feature ([QEMU WHPX](https://www.qemu.org/docs/master/system/whpx.html)). Whether Home offers that feature is not stated in the Microsoft pages that were read. It was not tested. backdesk does not build a VM worker today ([roadmap](roadmap.html)).
 
-## How the hidden desktop works
+## How the Hidden Desktop Works
 
 `CreateDesktop` creates a desktop in your window station. Window messages only reach windows on the same desktop, and only one desktop of the interactive window station is the input desktop, the one you see and type into. Sources: [Desktops](https://learn.microsoft.com/en-us/windows/win32/winstation/desktops) and [CreateDesktop](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-createdesktopw).
 

@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>backdesk examples: fixture form, 7-Zip, LibreOffice Calc and untested patterns</title>
+<title>backdesk Examples: Fixture Form, 7-Zip, LibreOffice Calc and Untested Patterns</title>
 <meta name="description" content="A fixture form workflow with real output, the 7-Zip and LibreOffice Calc scripts with what was verified, and untested sketches for other kinds of work.">
 <meta name="color-scheme" content="light dark">
-<meta property="og:title" content="backdesk examples: fixture form, 7-Zip, LibreOffice Calc and untested patterns">
+<meta property="og:title" content="backdesk Examples: Fixture Form, 7-Zip, LibreOffice Calc and Untested Patterns">
 <meta property="og:description" content="A fixture form workflow with real output, the 7-Zip and LibreOffice Calc scripts with what was verified, and untested sketches for other kinds of work.">
 <meta property="og:type" content="website">
-<link rel="canonical" href="https://example.invalid/backdesk/examples.html">
-<meta property="og:url" content="https://example.invalid/backdesk/examples.html">
+<link rel="canonical" href="https://pithpusher.github.io/backdesk/examples.html">
+<meta property="og:url" content="https://pithpusher.github.io/backdesk/examples.html">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="4" width="28" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 28h16M16 22v6" stroke="currentColor" stroke-width="2.5" fill="none"/><rect x="8" y="9" width="9" height="8" fill="currentColor"/></svg><span>backdesk</span></a>
-<nav aria-label="Documentation"><ul><li><a href="index.html">Home</a></li><li><a href="install.html">Install</a></li><li><a href="codex-setup.html">Codex setup</a></li><li><a href="claude-setup.html">Claude setup</a></li><li><a href="windows-home.html">Windows Home</a></li><li><a href="isolation-options.html">Isolation options</a></li><li><a href="permissions-privacy.html">Permissions and privacy</a></li><li><a href="recovery.html">Recovery</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="examples.html" aria-current="page">Examples</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="compare.html">Compare</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="release-process.html">Release process</a></li></ul></nav></header>
+<nav aria-label="Documentation"><ul><li><a href="index.html">Home</a></li><li><a href="install.html">Install</a></li><li><a href="codex-setup.html">Codex Setup</a></li><li><a href="claude-setup.html">Claude Setup</a></li><li><a href="windows-home.html">Windows Home</a></li><li><a href="isolation-options.html">Isolation Options</a></li><li><a href="permissions-privacy.html">Permissions and Privacy</a></li><li><a href="recovery.html">Recovery</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="examples.html" aria-current="page">Examples</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="compare.html">Compare</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="release-process.html">Release Process</a></li></ul></nav></header>
 <main id="main">
-<h1 id="backdesk-examples-fixture-form-7-zip-libreoffice-calc-and-untested-patterns">backdesk examples: fixture form, 7-Zip, LibreOffice Calc and untested patterns</h1>
+<h1 id="backdesk-examples-fixture-form-7-zip-libreoffice-calc-and-untested-patterns">backdesk Examples: Fixture Form, 7-Zip, LibreOffice Calc and Untested Patterns</h1>
 <p>The fixture form workflow below was run through the CLI and the output is real, trimmed, with machine paths and ids replaced by placeholders. The 7-Zip and LibreOffice Calc scripts were run and passed. The patterns at the end were not run.</p>
-<h2 id="fixture-form-workflow-run-cli">Fixture form workflow (run, CLI)</h2>
+<h2 id="fixture-form-workflow-run-cli">Fixture Form Workflow (Run, CLI)</h2>
 <p>The fixture is a small Windows Forms test app in this repository. It is not shipped. This run used <code>backdesk call --hold</code>, which keeps one connection open so the lease persists. Each request is one JSON line on standard input. Each reply is one JSON line. Replies are shown trimmed.</p>
 <p>Start the connection:</p>
 <pre><code>&lt;path-to&gt;\backdesk.exe call --hold</code></pre>
@@ -58,16 +58,16 @@
 <p>The file the fixture wrote:</p>
 <pre><code>{&quot;name&quot;:&quot;Ada Lovelace&quot;,&quot;notes&quot;:&quot;Invoice 42&quot;,&quot;agree&quot;:true,&quot;color&quot;:&quot;Red&quot;,&quot;city&quot;:&quot;&quot;,&quot;via&quot;:&quot;button&quot;,&quot;count&quot;:1}</code></pre>
 <p>Then stop the daemon with <code>backdesk daemon-stop</code>. The app ran on the session&#x27;s hidden desktop.</p>
-<h2 id="7-zip-file-manager-25-01-run-passed">7-Zip File Manager 25.01 (run, passed)</h2>
+<h2 id="7-zip-file-manager-25-01-run-passed">7-Zip File Manager 25.01 (Run, Passed)</h2>
 <p>Script: <code>examples/third-party/sevenzip.py</code> (Python standard library; helper <code>bd.py</code>). Usage: <code>python sevenzip.py &lt;backdesk.exe&gt; &lt;7zFM.exe&gt; &lt;work-folder containing a.txt&gt;</code>.</p>
 <p>Verified: F7 opens the new-folder dialog, typing a name and pressing Enter creates the folder on disk. Selecting a file, clicking the toolbar Add button by coordinates, and pressing Enter in the &quot;Add to Archive&quot; dialog creates <code>a.7z</code> on disk containing the file.</p>
-<h2 id="libreoffice-calc-25-8-2-2-run-passed-3-of-3">LibreOffice Calc 25.8.2.2 (run, passed 3 of 3)</h2>
+<h2 id="libreoffice-calc-25-8-2-2-run-passed-3-of-3">LibreOffice Calc 25.8.2.2 (Run, Passed 3 of 3)</h2>
 <p>Script: <code>examples/third-party/calc.py</code>. Usage: <code>python calc.py &lt;backdesk.exe&gt; &lt;scalc.exe&gt; &lt;work-folder containing sheet.csv&gt;</code>. It uses a separate LibreOffice profile (<code>-env:UserInstallation</code>) so a LibreOffice on your own desktop is never reused.</p>
 <p>Verified: open a copied CSV, accept the Text Import dialog with Enter, type a row, press Ctrl+S, confirm keeping the CSV format, and the file on disk contains the new row.</p>
 <p>Limits seen:</p>
 <ul><li>Enter does not confirm LibreOffice&#x27;s custom-drawn &quot;Non-standard file format&quot; dialog. A click by coordinates does. The dialog&#x27;s buttons are missing from the accessibility tree.</li><li>Twice no window appeared for over 60 s while other test suites ran at the same time. It has not been reproduced. The cause is unknown.</li></ul>
 <p>Nothing else has been run. Blender, Obsidian, browsers, Electron and Chromium apps, WinUI and UWP apps and games are untested.</p>
-<h2 id="patterns-that-were-not-run">Patterns that were not run</h2>
+<h2 id="patterns-that-were-not-run">Patterns That Were Not Run</h2>
 <p>These are sketches of how the operations could combine. <strong>Untested.</strong> Check each against your app before you rely on it, and verify the result outside the app, as the fixture run does.</p>
 <div class="tablewrap"><table><thead><tr><th scope="col">Kind of work</th><th scope="col">Sketch</th><th scope="col">Status</th></tr></thead><tbody><tr><td>Forms</td><td><code>set_text</code> or <code>type_text</code> into fields, <code>invoke</code> the submit button, <code>wait_for</code> the saved file.</td><td>untested pattern (the fixture form is the one tested form)</td></tr><tr><td>Files</td><td><code>app_launch</code> a file manager, use <code>key</code> and <code>type_text</code> for dialogs, <code>wait_for</code> <code>file_exists</code> in a folder listed in the session spec.</td><td>partly run with 7-Zip; other file managers untested</td></tr><tr><td>Spreadsheets</td><td>Type cells with <code>type_text</code> and <code>key</code>, save with Ctrl+S, read the file.</td><td>run with LibreOffice Calc only</td></tr><tr><td>Creative apps</td><td>Drive menus and tool palettes with <code>click</code> and <code>drag</code>.</td><td>untested; apps that read raw input may not respond</td></tr><tr><td>GUI testing</td><td>Launch the app under test, run a fixed sequence, compare the receipts and the saved output.</td><td>untested pattern</td></tr></tbody></table></div>
 <h2 id="related">Related</h2>

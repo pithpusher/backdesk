@@ -1,10 +1,10 @@
-https://example.invalid/backdesk/recovery.html
+https://pithpusher.github.io/backdesk/recovery.html
 
-# backdesk error codes, recovery behavior and troubleshooting
+# backdesk Error Codes, Recovery Behavior and Troubleshooting
 
 Every failed operation returns an error with a code, a message, `retryable`, `handoffRecommended` and `details`. This page lists the codes, says what backdesk does when something goes wrong, and gives a troubleshooting table. Recovery behavior marked "tested" has a passing test on the one test machine.
 
-## Error codes
+## Error Codes
 
 The `retryable` and `handoffRecommended` flags are the values built into the code.
 
@@ -40,7 +40,7 @@ The `retryable` and `handoffRecommended` flags are the values built into the cod
 
 `permission_denied` (a human refused) and `approval_timeout` (nobody answered) are different codes on purpose. A similar mix-up is reported for another tool: a prompt on a session nobody was viewing was reported as a user denial (anthropics/claude-code#103373 (https://github.com/anthropics/claude-code/issues/103373), open, reporter's log analysis).
 
-## What backdesk does when things go wrong
+## What backdesk Does When Things Go Wrong
 
 | Event | Behavior | Status |
 |---|---|---|
@@ -61,10 +61,10 @@ The `retryable` and `handoffRecommended` flags are the values built into the cod
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
-| `backdesk doctor` reports a failed check | The backend cannot run here | Keep the whole output. Read limitations (https://example.invalid/backdesk/limitations.html). Report it as a compatibility problem. |
+| `backdesk doctor` reports a failed check | The backend cannot run here | Keep the whole output. Read limitations (https://pithpusher.github.io/backdesk/limitations.html). Report it as a compatibility problem. |
 | `unsupported` on a click | Posted clicks on a standard Win32 popup menu close it without choosing, or the control is served only by the MSAA proxy | Use the keyboard to choose the menu item. |
 | `unsupported` or no effect in a game, Chromium, Electron or WinUI app | The app reads raw input or physical key state | Not supported today. Use a handoff. |
-| An Enter key press does not confirm a dialog | LibreOffice's custom-drawn "Non-standard file format" dialog ignores Enter | Click the button by coordinates (examples (https://example.invalid/backdesk/examples.html)). Its buttons are missing from the accessibility tree. |
+| An Enter key press does not confirm a dialog | LibreOffice's custom-drawn "Non-standard file format" dialog ignores Enter | Click the button by coordinates (examples (https://pithpusher.github.io/backdesk/examples.html)). Its buttons are missing from the accessibility tree. |
 | `app_launch` returns no window for a long time | Seen twice with LibreOffice Calc (over 60 s) while other test suites were running. Cause unknown, not reproduced since | Raise `waitForWindowMs`, check `window_list`, retry. |
 | `lease_expired` or `lease_required` | The lease timed out or was released | Call `lease_acquire` again. |
 | `stale_observation` or `observation_expired` | The window changed or the observation is older than `observationTtlSeconds` | Call `observe` again and use the new `observationId`. |
@@ -75,4 +75,4 @@ The `retryable` and `handoffRecommended` flags are the values built into the cod
 
 ## Related
 
-API (https://example.invalid/backdesk/api.html), permissions and privacy (https://example.invalid/backdesk/permissions-privacy.html), limitations (https://example.invalid/backdesk/limitations.html).
+API (https://pithpusher.github.io/backdesk/api.html), permissions and privacy (https://pithpusher.github.io/backdesk/permissions-privacy.html), limitations (https://pithpusher.github.io/backdesk/limitations.html).

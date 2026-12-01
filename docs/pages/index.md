@@ -1,10 +1,10 @@
-# backdesk: let an AI agent use Windows apps without taking your screen
+# backdesk: Let an AI Agent Use Windows Apps Without Taking Your Screen
 
 backdesk is a local Windows worker. An MCP client such as Codex or Claude Code uses it to operate desktop apps on a separate hidden Win32 desktop, while you keep your own keyboard, mouse and monitors. It is version 0.1.0, unreleased, and Apache-2.0 licensed.
 
 **Status.** All results on this site come from one Windows 11 Home machine. The MCP protocol was exercised with the official MCP C# SDK client. The same flow from the real Codex CLI and the real Claude Code client has not been run yet. See [limitations](limitations.html).
 
-## Who it is for
+## Who It Is For
 
 - People who want an agent to work in a desktop app while they keep using the PC.
 - Windows 11 Home users. Remote Desktop hosting, Windows Sandbox and the Hyper-V role are not available there ([details](windows-home.html)).
@@ -12,7 +12,7 @@ backdesk is a local Windows worker. An MCP client such as Codex or Claude Code u
 
 It is not a security sandbox, and it does not work for every app. Read [permissions and privacy](permissions-privacy.html) and [limitations](limitations.html) first.
 
-## Quick start
+## Quick Start
 
 This is the path that was run on the test machine.
 
@@ -41,7 +41,7 @@ Only the first row has been tested. Everything else is untested or not built.
 | RDP child-session backend | not built (Windows Home cannot host Remote Desktop) |
 | macOS, Linux | not built; the core interfaces are OS-neutral |
 
-## Read next
+## Read Next
 
 - [Install](install.html) and [limitations](limitations.html)
 - [Recovery and troubleshooting](recovery.html)

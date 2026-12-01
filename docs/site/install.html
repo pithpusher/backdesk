@@ -3,41 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Install backdesk and run backdesk doctor on Windows</title>
+<title>Install backdesk and Run backdesk Doctor on Windows</title>
 <meta name="description" content="Download or build backdesk, run backdesk doctor to check the machine, and run a first session from the command line.">
 <meta name="color-scheme" content="light dark">
-<meta property="og:title" content="Install backdesk and run backdesk doctor on Windows">
+<meta property="og:title" content="Install backdesk and Run backdesk Doctor on Windows">
 <meta property="og:description" content="Download or build backdesk, run backdesk doctor to check the machine, and run a first session from the command line.">
 <meta property="og:type" content="website">
-<link rel="canonical" href="https://example.invalid/backdesk/install.html">
-<meta property="og:url" content="https://example.invalid/backdesk/install.html">
+<link rel="canonical" href="https://pithpusher.github.io/backdesk/install.html">
+<meta property="og:url" content="https://pithpusher.github.io/backdesk/install.html">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="4" width="28" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 28h16M16 22v6" stroke="currentColor" stroke-width="2.5" fill="none"/><rect x="8" y="9" width="9" height="8" fill="currentColor"/></svg><span>backdesk</span></a>
-<nav aria-label="Documentation"><ul><li><a href="index.html">Home</a></li><li><a href="install.html" aria-current="page">Install</a></li><li><a href="codex-setup.html">Codex setup</a></li><li><a href="claude-setup.html">Claude setup</a></li><li><a href="windows-home.html">Windows Home</a></li><li><a href="isolation-options.html">Isolation options</a></li><li><a href="permissions-privacy.html">Permissions and privacy</a></li><li><a href="recovery.html">Recovery</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="examples.html">Examples</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="compare.html">Compare</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="release-process.html">Release process</a></li></ul></nav></header>
+<nav aria-label="Documentation"><ul><li><a href="index.html">Home</a></li><li><a href="install.html" aria-current="page">Install</a></li><li><a href="codex-setup.html">Codex Setup</a></li><li><a href="claude-setup.html">Claude Setup</a></li><li><a href="windows-home.html">Windows Home</a></li><li><a href="isolation-options.html">Isolation Options</a></li><li><a href="permissions-privacy.html">Permissions and Privacy</a></li><li><a href="recovery.html">Recovery</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="examples.html">Examples</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="compare.html">Compare</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="release-process.html">Release Process</a></li></ul></nav></header>
 <main id="main">
-<h1 id="install-backdesk-and-run-backdesk-doctor">Install backdesk and run backdesk doctor</h1>
+<h1 id="install-backdesk-and-run-backdesk-doctor">Install backdesk and Run backdesk Doctor</h1>
 <p>backdesk 0.1.0 is not published. For now you build it or use a zip you built yourself. After install, run <code>backdesk doctor</code> to check that your machine can create a hidden desktop and capture its windows.</p>
-<h2 id="get-the-program">Get the program</h2>
+<h2 id="get-the-program">Get the Program</h2>
 <p>backdesk packages as a self-contained single-file win-x64 exe. The test machine&#x27;s zip is about 45 MB. No release exists yet, so build it.</p>
 <p>Requirements: the .NET SDK (10.0.303 was used) on Windows x64.</p>
 <pre><code>powershell -File scripts/package.ps1</code></pre>
 <p>The script publishes the CLI project, zips <code>backdesk.exe</code> into <code>artifacts/backdesk-win-x64.zip</code>, and writes <code>artifacts/SHA256SUMS.txt</code>. The test fixture is never shipped. After a real release exists, check the zip against <code>SHA256SUMS.txt</code> before you run it (see <a href="release-process.html">release process</a>).</p>
 <p>Put <code>backdesk.exe</code> in a folder you control. Below, <code>&lt;path-to&gt;</code> stands for that folder.</p>
-<h2 id="run-the-doctor">Run the doctor</h2>
+<h2 id="run-the-doctor">Run the Doctor</h2>
 <pre><code>&lt;path-to&gt;\backdesk.exe doctor</code></pre>
 <p>The doctor checks the OS, that the input desktop can be read, that backdesk imports no host input API, that a hidden desktop can be created, that a window on it can be captured and is not black, and that posted text round-trips. It sends no input to your desktop. On the test machine every check passed and the report said <code>&quot;supported&quot;: &quot;verified&quot;</code>.</p>
 <p>If a check fails, read <a href="recovery.html">recovery</a>. When the repository is public, attach the whole output to a compatibility report issue.</p>
-<h2 id="first-session-from-the-cli">First session from the CLI</h2>
+<h2 id="first-session-from-the-cli">First Session From the CLI</h2>
 <p>The CLI talks to a local daemon. The daemon starts on first use. A lease belongs to one connection, so use <code>--hold</code> to keep one connection open for several calls.</p>
 <pre><code>&lt;path-to&gt;\backdesk.exe ops
 &lt;path-to&gt;\backdesk.exe call --hold</code></pre>
 <p>With <code>--hold</code> you write one JSON request per line on standard input and read one JSON reply per line:</p>
 <pre><code>{&quot;id&quot;:&quot;1&quot;,&quot;op&quot;:&quot;session_start&quot;,&quot;args&quot;:{&quot;allowedApps&quot;:[&quot;&lt;path-to&gt;\\app.exe&quot;]}}</code></pre>
 <p><a href="examples.html">Examples</a> has a full workflow with the actual replies. Stop the daemon with <code>backdesk daemon-stop</code>.</p>
-<h2 id="connect-an-agent">Connect an agent</h2>
+<h2 id="connect-an-agent">Connect an Agent</h2>
 <ul><li><a href="codex-setup.html">Codex setup</a></li><li><a href="claude-setup.html">Claude setup</a></li></ul>
 <h2 id="related">Related</h2>
 <p><a href="api.html">API reference</a>, <a href="permissions-privacy.html">permissions and privacy</a>, <a href="limitations.html">limitations</a>.</p>

@@ -1,8 +1,8 @@
-# backdesk error codes, recovery behavior and troubleshooting
+# backdesk Error Codes, Recovery Behavior and Troubleshooting
 
 Every failed operation returns an error with a code, a message, `retryable`, `handoffRecommended` and `details`. This page lists the codes, says what backdesk does when something goes wrong, and gives a troubleshooting table. Recovery behavior marked "tested" has a passing test on the one test machine.
 
-## Error codes
+## Error Codes
 
 The `retryable` and `handoffRecommended` flags are the values built into the code.
 
@@ -38,7 +38,7 @@ The `retryable` and `handoffRecommended` flags are the values built into the cod
 
 `permission_denied` (a human refused) and `approval_timeout` (nobody answered) are different codes on purpose. A similar mix-up is reported for another tool: a prompt on a session nobody was viewing was reported as a user denial ([anthropics/claude-code#103373](https://github.com/anthropics/claude-code/issues/103373), open, reporter's log analysis).
 
-## What backdesk does when things go wrong
+## What backdesk Does When Things Go Wrong
 
 | Event | Behavior | Status |
 |---|---|---|

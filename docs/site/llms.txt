@@ -1,0 +1,23 @@
+# backdesk
+
+> backdesk is a local Windows worker that lets an MCP client operate desktop apps on a separate hidden desktop while you keep your keyboard, mouse and monitors.
+
+Version 0.1.0, unreleased. Tested on one Windows 11 Home machine. Source: https://github.com/pithpusher/backdesk
+
+## Docs
+
+- [Home](https://pithpusher.github.io/backdesk/index.txt): backdesk is a local Windows worker that lets an MCP client operate desktop apps on a separate hidden desktop while you keep your keyboard, mouse and monitors.
+- [Install](https://pithpusher.github.io/backdesk/install.txt): Download or build backdesk, run backdesk doctor to check the machine, and run a first session from the command line.
+- [Codex Setup](https://pithpusher.github.io/backdesk/codex-setup.txt): Register backdesk as a stdio MCP server in the Codex config file or with codex mcp add. Status of the real Codex client run is stated on the page.
+- [Claude Setup](https://pithpusher.github.io/backdesk/claude-setup.txt): Add backdesk to Claude Code with claude mcp add or .mcp.json, and to Claude Desktop through claude_desktop_config.json.
+- [Windows Home](https://pithpusher.github.io/backdesk/windows-home.txt): What works on Windows 11 Home and why Remote Desktop child sessions, Windows Sandbox and the Hyper-V role are not available there, with Microsoft sources.
+- [Isolation Options](https://pithpusher.github.io/backdesk/isolation-options.txt): Tradeoffs between a hidden Win32 desktop, an RDP child session and a virtual machine or second PC, and which of them backdesk implements today.
+- [Permissions and Privacy](https://pithpusher.github.io/backdesk/permissions-privacy.txt): How backdesk authorizes apps, how input leases work, what is stored and for how long, why isolation is not a sandbox, and how takeover works.
+- [Recovery](https://pithpusher.github.io/backdesk/recovery.txt): Failure codes, what backdesk does on cancel, disconnect, daemon crash, black frames and capture timeouts, and a troubleshooting table.
+- [API](https://pithpusher.github.io/backdesk/api.txt): Every backdesk operation with its arguments, plus the receipt and error shapes returned over the CLI and MCP.
+- [Benchmarks](https://pithpusher.github.io/backdesk/benchmarks.txt): One measured run on one Windows 11 Home machine: method, sample sizes, latency percentiles, host isolation counters, idle use. No competitor comparison was run.
+- [Examples](https://pithpusher.github.io/backdesk/examples.txt): A fixture form workflow with real output, the 7-Zip and LibreOffice Calc scripts with what was verified, and untested sketches for other kinds of work.
+- [Limitations](https://pithpusher.github.io/backdesk/limitations.txt): What backdesk cannot do today: input limits, apps that may not respond, elevated windows, untested Windows editions, and the list of things not yet run.
+- [Compare](https://pithpusher.github.io/backdesk/compare.txt): Reported complaints about computer use on Windows mapped to requirements and tests, and a neutral feature table for six other projects, with their claims labelled as theirs.
+- [Roadmap](https://pithpusher.github.io/backdesk/roadmap.txt): Follow-on features after the first verified release, each with the benefit, prerequisites and a test. None of them is built.
+- [Release Process](https://pithpusher.github.io/backdesk/release-process.txt): The steps from a version bump to a published release: changelog, tag, CI draft release, checksum verification, publish.

@@ -1,6 +1,6 @@
-https://example.invalid/backdesk/api.html
+https://pithpusher.github.io/backdesk/api.html
 
-# backdesk operations reference: arguments, receipts and errors
+# backdesk Operations Reference: Arguments, Receipts and Errors
 
 backdesk has 27 operations. They are the same over the CLI (`backdesk call <op> --json '{...}'`) and over MCP (`backdesk mcp` serves each non-human operation as a tool). This page was written from the output of `backdesk ops`; run that command for the current list.
 
@@ -24,7 +24,7 @@ Error reply. The same error object is used over MCP:
 {"id":"7","ok":false,"error":{"code":"stale_observation","message":"...","retryable":true,"handoffRecommended":false,"details":{}}}
 ```
 
-Error codes are listed on the recovery page (https://example.invalid/backdesk/recovery.html).
+Error codes are listed on the recovery page (https://pithpusher.github.io/backdesk/recovery.html).
 
 Input operations (`click`, `double_click`, `scroll`, `type_text`, `key`, `drag`, `invoke`, `set_text`) return a receipt and an isolation check. This is a real receipt from the fixture workflow, trimmed:
 
@@ -51,7 +51,7 @@ Input operations (`click`, `double_click`, `scroll`, `type_text`, `key`, `drag`,
 
 The receipt says what was dispatched and what changed. `unverified` lists what backdesk did not check: whether the app did what you meant is yours to verify, for example by reading the file it saved.
 
-## Common arguments
+## Common Arguments
 
 Every operation accepts `machineId` (string): the expected machine id. A mismatch returns `wrong_machine`. It is left out of the tables below. `backdesk doctor` reports the machine id. All operations reject unknown arguments. Input operations take `leaseId` and, where listed, `observationId`: the action is rejected if the window changed since that observation.
 
@@ -346,4 +346,4 @@ Human: end the takeover and return to the previous desktop. Human-only operation
 
 ## Related
 
-Recovery and error codes (https://example.invalid/backdesk/recovery.html), permissions and privacy (https://example.invalid/backdesk/permissions-privacy.html), examples (https://example.invalid/backdesk/examples.html).
+Recovery and error codes (https://pithpusher.github.io/backdesk/recovery.html), permissions and privacy (https://pithpusher.github.io/backdesk/permissions-privacy.html), examples (https://pithpusher.github.io/backdesk/examples.html).

@@ -1,10 +1,10 @@
-# backdesk compared with other Windows computer-use projects
+# backdesk Compared With Other Windows Computer-Use Projects
 
 This page lists reported problems with computer use on Windows and macOS, the requirement backdesk took from each, and the test behind it. It also has a neutral feature table for six other projects. No performance comparison was run, and the other projects' numbers are their authors' claims.
 
 How this was researched: issue pages and project READMEs were read on 2026-11-23 through a summarizing fetch tool, not as raw HTML. Issue counts are not used as evidence of how common a problem is. Labels: **BUG** is a reported bug whose cause is not confirmed by a maintainer. **LIMIT** is a design limitation. **CLAIM** is a maintainer or README claim. **MEASURED** was run on the backdesk test machine.
 
-## Complaint, impact, requirement, test
+## Complaint, Impact, Requirement, Test
 
 | # | Complaint and source | Impact | backdesk requirement | Test |
 |---|---|---|---|---|
@@ -23,7 +23,7 @@ How this was researched: issue pages and project READMEs were read on 2026-11-23
 
 The Test column names the test each requirement calls for. Results exist only for rows 6, 8 and 10, and in part for rows 1, 9, 11 and 12. For the other rows the code is built to the requirement, and no passing result is claimed here beyond what the [recovery](recovery.html) and [benchmarks](benchmarks.html) pages state.
 
-## Feature comparison
+## Feature Comparison
 
 Each row is that project's own claim, from its README or source as read on 2026-11-23, except the backdesk row. "Home" is whether Windows Home is mentioned. Versions and licenses are from the GitHub API. Nothing here was run by backdesk's author.
 

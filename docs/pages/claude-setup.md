@@ -41,11 +41,11 @@ Edit `%APPDATA%\Claude\claude_desktop_config.json`, then restart Claude Desktop 
 
 Paths must be absolute. Logs are in `%APPDATA%\Claude\logs` (`mcp.log` and `mcp-server-backdesk.log`). Source: [MCP: connect to local servers](https://modelcontextprotocol.io/docs/develop/connect-local-servers).
 
-## When Claude closes the connection
+## When Claude Closes the Connection
 
 Claude Code closes standard input and ends the process tree if it is still running 300 ms later (source: the Claude Code MCP docs above). MCP stdio servers are expected to exit when input closes ([MCP stdio transport](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio)). backdesk's daemon is a separate process. When a client disconnects mid-drag, backdesk releases the button and frees the lease. A passing recovery test covers this. See [recovery](recovery.html).
 
-## Not verified
+## Not Verified
 
 Listing tools and running a workflow from the real Claude Code or Claude Desktop client has not been done. Do not read this page as a compatibility claim for those clients. See [limitations](limitations.html).
 

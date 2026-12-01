@@ -10,4 +10,4 @@ Allow: /
 # Allow: /
 # Disallow: /
 
-Sitemap: https://example.invalid/backdesk/sitemap.xml
+Sitemap: https://pithpusher.github.io/backdesk/sitemap.xml

@@ -2,9 +2,7 @@
 
 ## Reporting a vulnerability
 
-Report it privately through GitHub security advisories: on the repository page choose Security, then "Report a vulnerability". Do not open a public issue for a vulnerability.
-
-The repository does not exist yet. Until it is public, this section is a placeholder: the owner will replace it with the real advisory link and a contact address before the first release.
+Report it privately through GitHub security advisories: https://github.com/pithpusher/backdesk/security/advisories/new (on the repository page: Security, then "Report a vulnerability"). Do not open a public issue for a vulnerability.
 
 Include what you did, what you expected, what happened, the backdesk version, and the output of `backdesk doctor` (OS build included). No timeline is promised for a reply or a fix.
 
@@ -32,4 +30,4 @@ backdesk runs apps on a separate hidden desktop. The apps still run as the same 
 
 ## Tested scope
 
-Behavior was tested on one Windows 11 Home machine. Takeover (showing the agent desktop on the user's screen) is experimental: the real switch has only been exercised in dry-run.
+Behavior was tested on one Windows 11 Home machine. Takeover (showing the agent desktop on the user's screen) is experimental: the real switch was run once on the test machine. The return button, the hotkey, the timeout path and the watchdogs have only run in dry-run.

@@ -1,4 +1,4 @@
-# backdesk operations reference: arguments, receipts and errors
+# backdesk Operations Reference: Arguments, Receipts and Errors
 
 backdesk has 27 operations. They are the same over the CLI (`backdesk call <op> --json '{...}'`) and over MCP (`backdesk mcp` serves each non-human operation as a tool). This page was written from the output of `backdesk ops`; run that command for the current list.
 
@@ -49,7 +49,7 @@ Input operations (`click`, `double_click`, `scroll`, `type_text`, `key`, `drag`,
 
 The receipt says what was dispatched and what changed. `unverified` lists what backdesk did not check: whether the app did what you meant is yours to verify, for example by reading the file it saved.
 
-## Common arguments
+## Common Arguments
 
 Every operation accepts `machineId` (string): the expected machine id. A mismatch returns `wrong_machine`. It is left out of the tables below. `backdesk doctor` reports the machine id. All operations reject unknown arguments. Input operations take `leaseId` and, where listed, `observationId`: the action is rejected if the window changed since that observation.
 

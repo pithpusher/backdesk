@@ -3,31 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hidden desktop, RDP child session or VM: isolation options compared</title>
+<title>Hidden Desktop, RDP Child Session or VM: Isolation Options Compared</title>
 <meta name="description" content="Tradeoffs between a hidden Win32 desktop, an RDP child session and a virtual machine or second PC, and which of them backdesk implements today.">
 <meta name="color-scheme" content="light dark">
-<meta property="og:title" content="Hidden desktop, RDP child session or VM: isolation options compared">
+<meta property="og:title" content="Hidden Desktop, RDP Child Session or VM: Isolation Options Compared">
 <meta property="og:description" content="Tradeoffs between a hidden Win32 desktop, an RDP child session and a virtual machine or second PC, and which of them backdesk implements today.">
 <meta property="og:type" content="website">
-<link rel="canonical" href="https://example.invalid/backdesk/isolation-options.html">
-<meta property="og:url" content="https://example.invalid/backdesk/isolation-options.html">
+<link rel="canonical" href="https://pithpusher.github.io/backdesk/isolation-options.html">
+<meta property="og:url" content="https://pithpusher.github.io/backdesk/isolation-options.html">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="4" width="28" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M8 28h16M16 22v6" stroke="currentColor" stroke-width="2.5" fill="none"/><rect x="8" y="9" width="9" height="8" fill="currentColor"/></svg><span>backdesk</span></a>
-<nav aria-label="Documentation"><ul><li><a href="index.html">Home</a></li><li><a href="install.html">Install</a></li><li><a href="codex-setup.html">Codex setup</a></li><li><a href="claude-setup.html">Claude setup</a></li><li><a href="windows-home.html">Windows Home</a></li><li><a href="isolation-options.html" aria-current="page">Isolation options</a></li><li><a href="permissions-privacy.html">Permissions and privacy</a></li><li><a href="recovery.html">Recovery</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="examples.html">Examples</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="compare.html">Compare</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="release-process.html">Release process</a></li></ul></nav></header>
+<nav aria-label="Documentation"><ul><li><a href="index.html">Home</a></li><li><a href="install.html">Install</a></li><li><a href="codex-setup.html">Codex Setup</a></li><li><a href="claude-setup.html">Claude Setup</a></li><li><a href="windows-home.html">Windows Home</a></li><li><a href="isolation-options.html" aria-current="page">Isolation Options</a></li><li><a href="permissions-privacy.html">Permissions and Privacy</a></li><li><a href="recovery.html">Recovery</a></li><li><a href="api.html">API</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="examples.html">Examples</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="compare.html">Compare</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="release-process.html">Release Process</a></li></ul></nav></header>
 <main id="main">
-<h1 id="hidden-desktop-rdp-child-session-or-vm-isolation-options-compared">Hidden desktop, RDP child session or VM: isolation options compared</h1>
+<h1 id="hidden-desktop-rdp-child-session-or-vm-isolation-options-compared">Hidden Desktop, RDP Child Session or VM: Isolation Options Compared</h1>
 <p>There are three ways to keep an agent&#x27;s desktop work away from yours: a hidden Win32 desktop, a Remote Desktop child session, and a virtual machine or second PC. backdesk implements only the first. The other two are not built.</p>
 <h2 id="comparison">Comparison</h2>
 <div class="tablewrap"><table><thead><tr><th scope="col"></th><th scope="col">Hidden desktop</th><th scope="col">RDP child session</th><th scope="col">VM or second machine</th></tr></thead><tbody><tr><td>backdesk status</td><td>implemented, verified on one machine</td><td>not built</td><td>not built</td></tr><tr><td>Input to the app</td><td>posted window messages and control calls (not hardware-level input)</td><td>can carry real input inside the child session (as reported by projects that use it)</td><td>real input inside the guest</td></tr><tr><td>Windows Home</td><td>works (tested)</td><td>Home cannot host Remote Desktop (<a href="windows-home.html">source</a>)</td><td>Hyper-V role and Windows Sandbox not on Home; other hypervisors untested</td></tr><tr><td>Setup</td><td>none beyond the program</td><td>enabling child sessions; other projects report a one-time elevation</td><td>install and maintain a guest OS</td></tr><tr><td>Isolation strength</td><td>separate desktop, same user, files and network</td><td>separate session, same user</td><td>separate OS</td></tr><tr><td>Apps that may not work</td><td>apps that read raw input or physical key state</td><td>fewer input limits expected, not tested here</td><td>fewer input limits expected, not tested here</td></tr></tbody></table></div>
 <p>Only the &quot;hidden desktop&quot; column describes something that was run. The others describe documented behavior or other projects&#x27; claims, labelled as such.</p>
-<h2 id="what-backdesk-does-today">What backdesk does today</h2>
+<h2 id="what-backdesk-does-today">What backdesk Does Today</h2>
 <p>backdesk creates a hidden desktop per session, starts allowed apps on it inside a job object, captures windows with <code>PrintWindow</code>, and delivers input as posted messages and Win32 or UI Automation control calls. It fails closed: if an action cannot be delivered in the background, the result is an error such as <code>unsupported</code> or <code>background_input_unavailable</code>. It never falls back to your desktop. See <a href="permissions-privacy.html">permissions and privacy</a>.</p>
-<h2 id="tradeoffs-in-plain-terms">Tradeoffs in plain terms</h2>
+<h2 id="tradeoffs-in-plain-terms">Tradeoffs in Plain Terms</h2>
 <ul><li><strong>Hidden desktop.</strong> Light and quick to start. Weaker input fidelity. Not a sandbox.</li><li><strong>RDP child session.</strong> Documented by Microsoft as a loopback session created from an existing user session; one active child session at a time (<a href="https://learn.microsoft.com/en-us/windows/win32/termserv/child-sessions">Child sessions</a>). Two projects in the <a href="compare.html">comparison</a> use it, and one of them refuses to run on Home, by its own README.</li><li><strong>VM or second machine.</strong> Strongest separation, highest cost. Microsoft notes some desktop hypervisors may not start or may run unreliably while the Hyper-V hypervisor runs (<a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/install-hyper-v">Install Hyper-V</a>).</li></ul>
-<h2 id="why-the-hidden-desktop-first">Why the hidden desktop first</h2>
+<h2 id="why-the-hidden-desktop-first">Why the Hidden Desktop First</h2>
 <p>It is the only one of the three that has been built and tested, and the test machine runs Windows Home. The other backends are on the <a href="roadmap.html">roadmap</a>, each with a test it must pass.</p>
 <h2 id="related">Related</h2>
 <p><a href="windows-home.html">Windows Home</a>, <a href="limitations.html">limitations</a>, <a href="compare.html">compare</a>.</p>

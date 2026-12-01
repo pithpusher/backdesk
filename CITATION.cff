@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use backdesk, please cite it with these details."
+title: "backdesk: background Windows desktop automation for AI agents over MCP"
+type: software
+authors:
+  - alias: pithpusher
+version: 0.1.0
+license: Apache-2.0
+repository-code: "https://github.com/pithpusher/backdesk"
+url: "https://pithpusher.github.io/backdesk/"
+abstract: >-
+  backdesk is a local Windows worker that lets an MCP client such as Codex or
+  Claude Code operate desktop apps on a separate hidden Win32 desktop, while the
+  user keeps their own keyboard, mouse and monitors.
+keywords:
+  - mcp
+  - model context protocol
+  - computer use
+  - desktop automation
+  - windows
+  - ai agents
