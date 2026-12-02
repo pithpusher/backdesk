@@ -31,7 +31,7 @@ Each row is that project's own claim, from its README or source as read on 2026-
 
 | Project | License, version | Input as described | Isolation as described | Windows Home |
 |---|---|---|---|---|
-| backdesk | Apache-2.0, 0.2.1 (prerelease) | posted messages and control calls, on your desktop or a hidden one | your desktop (default) or a separate Win32 desktop, same user, not a sandbox | tested on one Home machine |
+| backdesk | Apache-2.0, 0.3.0 (prerelease) | posted messages and control calls, on your desktop or a hidden one | your desktop (default) or a separate Win32 desktop, same user, not a sandbox | tested on one Home machine |
 | Anode (https://github.com/skulitom/Anode) | MIT, v0.11.4 | real input inside a child session | loopback RDP child session; "desktop isolation, not a security sandbox" | README: unsupported, refuses on Home |
 | bgdesk (https://github.com/enwong93-sketch/background-computer-use) | MIT, v2.0.0 | `SendInput` inside a child session | loopback RDP child session; needs a one-time elevated enable | not mentioned |
 | trope-cua (https://github.com/tropeai/trope-cua) | MIT, source preview | posted messages and UI Automation; a transient foreground path exists for key presses | works on the user's desktop; child-session lane unfinished | not mentioned |

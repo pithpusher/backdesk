@@ -8,7 +8,7 @@
 #
 #   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1))) -Uninstall
 #
-# Options: -Version v0.2.1 (default: latest release), -InstallDir <folder>, -NoPath, -NoDoctor, -Uninstall.
+# Options: -Version v0.3.0 (default: latest release), -InstallDir <folder>, -NoPath, -NoDoctor, -Uninstall.
 param(
     [string]$Version = 'latest',
     [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'Programs\backdesk'),

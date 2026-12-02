@@ -2,7 +2,7 @@
 
 > backdesk lets an MCP client such as Codex or Claude Code operate Windows desktop apps on your desktop with its own virtual mouse and keyboard, while you keep using yours.
 
-Version 0.2.1, prerelease. Install: irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1 | iex. Tested on one Windows 11 Home machine. Source: https://github.com/pithpusher/backdesk
+Version 0.3.0, prerelease. Install: irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1 | iex. Tested on one Windows 11 Home machine. Source: https://github.com/pithpusher/backdesk
 
 ## Docs
 
