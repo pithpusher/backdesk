@@ -32,6 +32,8 @@ public static class ErrorCodes
     public const string InterruptedAmbiguous = "interrupted_ambiguous";
     public const string InvalidArgument = "invalid_argument";
     public const string InternalError = "internal_error";
+    public const string WorkflowNotFound = "workflow_not_found";
+    public const string WorkflowStepFailed = "workflow_step_failed";
 
     // code -> (retryable, handoffRecommended)
     private static readonly Dictionary<string, (bool Retry, bool Handoff)> Traits = new()
@@ -48,6 +50,7 @@ public static class ErrorCodes
         [WindowGone] = (false, false), [WindowMinimized] = (false, true), [Unsupported] = (false, true),
         [WaitTimeout] = (true, false), [Cancelled] = (true, false), [InterruptedAmbiguous] = (false, true),
         [InvalidArgument] = (false, false), [InternalError] = (false, true),
+        [WorkflowNotFound] = (false, false), [WorkflowStepFailed] = (false, false),
     };
 
     public static IReadOnlyCollection<string> All => Traits.Keys;

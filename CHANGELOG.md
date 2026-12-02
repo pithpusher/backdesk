@@ -2,6 +2,13 @@
 
 All notable changes are listed here. The format follows Keep a Changelog. Versions follow Semantic Versioning.
 
+## [Unreleased]
+
+### Added
+
+- Saved workflows: `workflow_record_start` and `workflow_record_stop` record a session's actions; `workflow_run` replays them without screenshots, with new values for typed text; `workflow_list` and `workflow_delete` manage them. Each step finds its window (class and title) and control (role and name) again, and points are kept as fractions of the control they hit, so a moved or resized window still works. A step that cannot find its target stops the run with `workflow_step_failed`.
+- Typed text in a recording becomes a param unless it is listed in `literals`; params are never written to disk.
+
 ## [0.2.1] - 2026-12-01
 
 ### Changed

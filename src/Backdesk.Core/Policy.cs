@@ -78,4 +78,6 @@ public static class DataPaths
     public static string Journal(string root) => Path.Combine(root, "journal");
 
     public static string Captures(string root) => Path.Combine(root, "captures");
+
+    public static string Workflows(string root) => Path.Combine(root, "workflows");
 }

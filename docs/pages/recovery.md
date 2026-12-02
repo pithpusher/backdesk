@@ -35,6 +35,8 @@ The `retryable` and `handoffRecommended` flags are the values built into the cod
 | `interrupted_ambiguous` | no | yes |
 | `invalid_argument` | no | no |
 | `internal_error` | no | yes |
+| `workflow_not_found` | no | no |
+| `workflow_step_failed` | no | no |
 
 `permission_denied` (a human refused) and `approval_timeout` (nobody answered) are different codes on purpose. A similar mix-up is reported for another tool: a prompt on a session nobody was viewing was reported as a user denial ([anthropics/claude-code#103373](https://github.com/anthropics/claude-code/issues/103373), open, reporter's log analysis).
 

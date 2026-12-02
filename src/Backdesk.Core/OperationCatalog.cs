@@ -13,6 +13,7 @@ internal static class OperationCatalog
         ObserveOps.Register(table, broker, runner);
         InputOps.Register(table, broker, runner);
         HumanOps.Register(table, broker);
+        WorkflowOps.Register(table, broker);
         return table;
     }
 }

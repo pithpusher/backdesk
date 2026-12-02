@@ -25,6 +25,9 @@ internal sealed class SessionRecord(SessionHandle handle, SessionSpec spec, Date
 
     public JsonObject? LastReceipt { get; set; }
 
+    /// <summary>Set between workflow_record_start and workflow_record_stop.</summary>
+    public WorkflowRecording? Recording { get; set; }
+
     /// <summary>The last <see cref="RecentMax"/> receipt summaries, oldest first (in memory only; for the viewer).</summary>
     public List<JsonObject> Recent { get; } = [];
 
@@ -104,9 +107,14 @@ public sealed class Broker : IAsyncDisposable
                     new JsonObject { ["machineId"] = Options.MachineId });
             }
 
-            var def = Operations.Get(op) ?? throw new BackdeskException(ErrorCodes.InvalidArgument, $"Unknown operation '{op}'.");
-            SchemaValidator.Validate(def.Schema, normalized);
-            var result = await def.Handler(new OpContext(connectionId), normalized, ct);
+            var ctx = new OpContext(connectionId);
+            var (rec, step) = await DescribeForRecordingAsync(op, normalized, ct);
+            var result = await RunOpAsync(ctx, op, normalized, ct);
+            if (rec is not null && step is not null)
+            {
+                Workflows.Commit(rec, op, normalized, step);
+            }
+
             return new JsonObject { ["ok"] = true, ["result"] = result };
         }
         catch (BackdeskException e)
@@ -126,6 +134,41 @@ public sealed class Broker : IAsyncDisposable
 #pragma warning restore CA1031
         {
             return Failure(BackdeskError.Of(ErrorCodes.InternalError, e.Message, new JsonObject { ["type"] = e.GetType().Name }));
+        }
+    }
+
+    /// <summary>Validates and runs one operation; workflow replay calls this directly so its steps are not recorded again.</summary>
+    internal async Task<JsonNode> RunOpAsync(OpContext ctx, string op, JsonObject args, CancellationToken ct)
+    {
+        var def = Operations.Get(op) ?? throw new BackdeskException(ErrorCodes.InvalidArgument, $"Unknown operation '{op}'.");
+        SchemaValidator.Validate(def.Schema, args);
+        return await def.Handler(ctx, args, ct);
+    }
+
+    /// <summary>When the session is recording, describes the step before it runs. A step that cannot be described becomes a warning.</summary>
+    private async Task<(WorkflowRecording? Rec, JsonObject? Step)> DescribeForRecordingAsync(string op, JsonObject args, CancellationToken ct)
+    {
+        if (!Workflows.Recordable.Contains(op) || Json.Str(args, "sessionId") is not { } id
+            || !Sessions.TryGetValue(id, out var s) || s.Recording is not { } rec)
+        {
+            return (null, null);
+        }
+
+        try
+        {
+            return (rec, await Workflows.DescribeAsync(this, s, op, args, ct));
+        }
+#pragma warning disable CA1031 // recording must never stop the action itself
+        catch (Exception e) when (e is not OperationCanceledException)
+#pragma warning restore CA1031
+        {
+            // the action itself still runs and reports its own error; the saved workflow will lack this step
+            lock (rec.Warnings)
+            {
+                rec.Warnings.Add($"{op} after step {rec.Steps.Count} was not recorded: {e.Message}");
+            }
+
+            return (null, null);
         }
     }
 

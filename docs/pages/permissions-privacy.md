@@ -40,6 +40,7 @@ Read-only operations such as `observe` and `wait_for` do not need a lease.
 | Screenshots | not saved (`saveCaptures` is false) |
 | Typed text | logged as a length, not the text (`logText` is false) |
 | Logs and action journal | local, under `%LOCALAPPDATA%\backdesk`, pruned after 7 days |
+| Saved workflows | only when an agent records one, under `%LOCALAPPDATA%\backdesk\workflows`, kept until deleted. Window titles, control names and the app path are saved. Typed text is saved only for placeholders listed in `literals`; the rest become params supplied at each run. |
 | Clipboard | never read |
 | Remote access | none: the daemon listens on a local named pipe for the current user; remote clients are denied |
 

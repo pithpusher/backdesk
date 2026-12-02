@@ -25,6 +25,13 @@ All results come from one Windows 11 Home 26H2 PC, build 10.0.26300.9974, with t
 - `takeover` returns `unsupported` for a visible session: its windows are already on your screen.
 - Use `"desktop": "hidden"` when you do not want to see the apps, or when an app must not be clicked by mistake.
 
+## Saved Workflows
+
+- Tested on the fixture form: recorded in one session, replayed in a new session against a new app instance with new text, including a click by position. Not yet tried on Office, browsers, Premiere or other large apps.
+- Replay finds windows by class and title, and controls by role and name, with the control id as a fallback. Apps that draw their own UI with no control tree (some editors and games) only give replay a position inside the window, scaled to its current size. That can miss when the layout changes.
+- A workflow is a straight list of steps. It has no branches, loops or checks for a result; it stops at the first step whose window or control does not appear within `stepTimeoutMs` (10 s by default), and the agent continues from there.
+- Each step waits only for its own window and control. A step after slow work (an export, a download) can time out; raise `stepTimeoutMs` for such workflows.
+
 ## Security and Safety Limits
 
 - Desktop isolation is not a security sandbox. Apps run as the same Windows user with the same files and network. See [permissions and privacy](permissions-privacy.html).

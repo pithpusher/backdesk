@@ -1,6 +1,6 @@
 # backdesk Operations Reference: Arguments, Receipts and Errors
 
-backdesk has 27 operations. They are the same over the CLI (`backdesk call <op> --json '{...}'`) and over MCP (`backdesk mcp` serves each non-human operation as a tool). This page was written from the output of `backdesk ops`; run that command for the current list.
+backdesk has 32 operations. They are the same over the CLI (`backdesk call <op> --json '{...}'`) and over MCP (`backdesk mcp` serves each non-human operation as a tool). This page was written from the output of `backdesk ops`; run that command for the current list.
 
 ## Shapes
 
@@ -342,6 +342,51 @@ Human: end the takeover and return to the previous desktop. Human-only operation
 | Argument | Type | Required | Description |
 |---|---|---|---|
 | `sessionId` | string | yes | Session id. |
+
+### workflow_record_start
+
+Start recording this session's actions (app_launch, click, double_click, scroll, drag, key, type_text, set_text, invoke) as a named workflow. Typed text is kept in memory and saved only for placeholders listed in literals at stop.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `sessionId` | string | yes | Session id. |
+| `name` | string | yes | Workflow name: 1 to 64 letters, digits, '-' or '_'. Saving replaces a workflow of the same name. |
+| `description` | string | no | What the workflow does, for workflow_list. |
+
+### workflow_record_stop
+
+Stop recording and save the workflow (or discard it). Each typed text became a placeholder text1, text2, ...: rename them to params with params {text1: "customer"}, or save a fixed value with literals ["text2"]. Returns {name, path, steps, params, warnings}.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `sessionId` | string | yes | Session id. |
+| `params` | object | no | Placeholder to param name, for example {"text1": "customer"}. |
+| `literals` | array | no | Placeholders whose typed text is saved in the workflow (never use for secrets). |
+| `discard` | boolean | no | Drop the recording without saving. |
+
+### workflow_list
+
+List saved workflows: name, description, params, step count, createdAt.
+
+### workflow_delete
+
+Delete a saved workflow.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | Workflow name. |
+
+### workflow_run
+
+Replay a saved workflow without screenshots: each step waits for its window and control, then runs as the normal operation (lease, isolation check, journal). Stops at the first failing step with workflow_step_failed {completed, failedStep, op, cause}; observe from there and continue by hand. Returns {name, completed, total, steps}.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `sessionId` | string | yes | Session id. |
+| `leaseId` | string | yes | Lease id from lease_acquire on this connection. |
+| `name` | string | yes | Workflow name. |
+| `params` | object | no | Values for the workflow's params, for example {"customer": "Acme"}. |
+| `stepTimeoutMs` | integer | no | How long each step waits for its window and control (default 10000). |
 
 ## Related
 
