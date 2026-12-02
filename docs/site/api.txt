@@ -2,7 +2,7 @@ https://pithpusher.github.io/backdesk/api.html
 
 # backdesk Operations Reference: Arguments, Receipts and Errors
 
-backdesk has 32 operations. They are the same over the CLI (`backdesk call <op> --json '{...}'`) and over MCP (`backdesk mcp` serves each non-human operation as a tool). This page was written from the output of `backdesk ops`; run that command for the current list.
+backdesk has 34 operations. They are the same over the CLI (`backdesk call <op> --json '{...}'`) and over MCP (`backdesk mcp` serves each non-human operation as a tool). This page was written from the output of `backdesk ops`; run that command for the current list.
 
 ## Shapes
 
@@ -80,6 +80,7 @@ Start an isolated session. Everything not listed in the spec is denied.
 | `settleMs` | integer | no | Delay before the after-frame of a receipt (default 150). |
 | `accessibility` | string (auto, win32) | no | Control tree provider: auto (UI Automation when it works, else Win32) or win32. |
 | `desktop` | string (visible, hidden) | no | Where apps run. visible (default): on your desktop, outlined with a green glow, with a green agent pointer; input is posted to the app, never through your cursor or keyboard, and a window you are using is refused. hidden: a separate desktop you never see. |
+| `history` | boolean | no | Keep the last 200 actions in memory for workflow_history and workflow_save (default true). Each action then reads the window's control tree first. |
 
 ### session_list
 
@@ -366,9 +367,32 @@ Stop recording and save the workflow (or discard it). Each typed text became a p
 | `literals` | array | no | Placeholders whose typed text is saved in the workflow (never use for secrets). |
 | `discard` | boolean | no | Drop the recording without saving. |
 
+### workflow_history
+
+The session's recent actions (kept in memory, without typed text): {steps: [{step, op, window, control, key, path, param}]}. Pick a fromStep..toStep range for workflow_save.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `sessionId` | string | yes | Session id. |
+| `last` | integer | no | How many of the latest steps (default 50, at most 200). |
+
+### workflow_save
+
+Save steps fromStep..toStep of this session's history as a workflow, after the task worked. Leave out wrong turns by choosing the range. Typed text becomes params (the placeholders workflow_history shows); list literals to save fixed text. Returns {name, path, steps, params, warnings}.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `sessionId` | string | yes | Session id. |
+| `name` | string | yes | Workflow name: 1 to 64 letters, digits, '-' or '_'. Replaces a workflow of the same name. |
+| `description` | string | yes | What the workflow does and when to use it; agents choose workflows by this. |
+| `fromStep` | integer | yes | First history step to include. |
+| `toStep` | integer | yes | Last history step to include. |
+| `params` | object | no | Placeholder to param name, for example {"text12": "customer"}. |
+| `literals` | array | no | Placeholders whose typed text is saved in the workflow (never use for secrets). |
+
 ### workflow_list
 
-List saved workflows: name, description, params, step count, createdAt.
+List saved workflows: name, description, params, step count, createdAt, runs, failures, lastRunAt, lastResult.
 
 ### workflow_delete
 

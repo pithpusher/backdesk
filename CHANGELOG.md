@@ -2,6 +2,18 @@
 
 All notable changes are listed here. The format follows Keep a Changelog. Versions follow Semantic Versioning.
 
+## [Unreleased]
+
+### Added
+
+- Action history: each session keeps its last 200 actions in memory (on by default; `session_start` `history: false` turns it off). `workflow_history` lists them without typed text, and `workflow_save` saves a step range as a workflow after the task worked, so wrong turns stay out.
+- `workflow_list` shows runs, failures, the last run time and its result for each workflow.
+- The MCP instructions ask agents to save a task that worked and took more than about 5 actions.
+
+### Changed
+
+- An action that ran but could not be described is kept as an `unrecorded` step, so a workflow saved across it stops there instead of skipping it.
+
 ## [0.3.0] - 2026-12-02
 
 ### Added

@@ -37,7 +37,32 @@ internal static class WorkflowOps
                     ? new JsonObject { ["discarded"] = rec.Name, ["steps"] = rec.Steps.Count }
                     : Workflows.Save(b, rec, a["params"] as JsonObject, Json.Strings(a, "literals")));
             }));
-        t.Add(new("workflow_list", "List saved workflows: name, description, params, step count, createdAt.", Object([]), (_, _, _) =>
+        t.Add(new("workflow_history", "The session's recent actions (kept in memory, without typed text): {steps: [{step, op, window, control, key, " +
+            "path, param}]}. Pick a fromStep..toStep range for workflow_save.",
+            Object([Str("sessionId", "Session id."), Int("last", "How many of the latest steps (default 50, at most 200).")], "sessionId"),
+            (_, a, _) =>
+            {
+                var s = b.GetSession(a);
+                var h = s.History ?? throw new BackdeskException(ErrorCodes.InvalidArgument, $"Session {s.Id} was started with history off.");
+                return Task.FromResult<JsonNode>(new JsonObject { ["steps"] = Workflows.Summarize(h, Math.Clamp(Json.Int(a, "last", 50), 1, 200)) });
+            }));
+        t.Add(new("workflow_save", "Save steps fromStep..toStep of this session's history as a workflow, after the task worked. Leave out wrong turns " +
+            "by choosing the range. Typed text becomes params (the placeholders workflow_history shows); list literals to save fixed text. " +
+            "Returns {name, path, steps, params, warnings}.",
+            Object([Str("sessionId", "Session id."), Str("name", "Workflow name: 1 to 64 letters, digits, '-' or '_'. Replaces a workflow of the same name."),
+                Str("description", "What the workflow does and when to use it; agents choose workflows by this."),
+                Int("fromStep", "First history step to include."), Int("toStep", "Last history step to include."),
+                Obj("params", "Placeholder to param name, for example {\"text12\": \"customer\"}."),
+                Arr("literals", "Placeholders whose typed text is saved in the workflow (never use for secrets).", "string")],
+                "sessionId", "name", "description", "fromStep", "toStep"),
+            (_, a, _) =>
+            {
+                var s = b.GetSession(a);
+                var h = s.History ?? throw new BackdeskException(ErrorCodes.InvalidArgument, $"Session {s.Id} was started with history off.");
+                return Task.FromResult<JsonNode>(Workflows.SaveRange(b, h, Json.RequireStr(a, "name"), Json.Str(a, "description"),
+                    Json.Int(a, "fromStep", 0), Json.Int(a, "toStep", 0), a["params"] as JsonObject, Json.Strings(a, "literals")));
+            }));
+        t.Add(new("workflow_list", "List saved workflows: name, description, params, step count, createdAt, runs, failures, lastRunAt, lastResult.", Object([]), (_, _, _) =>
         {
             var dir = DataPaths.Workflows(b.Options.DataDir);
             var list = new JsonArray();
@@ -52,6 +77,8 @@ internal static class WorkflowOps
                     {
                         ["name"] = name, ["description"] = doc["description"]?.DeepClone(), ["params"] = doc["params"]?.DeepClone(),
                         ["steps"] = (doc["steps"] as JsonArray)?.Count ?? 0, ["createdAt"] = doc["createdAt"]?.DeepClone(),
+                        ["runs"] = Json.Int(doc, "runs", 0), ["failures"] = Json.Int(doc, "failures", 0),
+                        ["lastRunAt"] = doc["lastRunAt"]?.DeepClone(), ["lastResult"] = doc["lastResult"]?.DeepClone(),
                     });
                 }
                 catch (Exception e) when (e is BackdeskException or System.Text.Json.JsonException or IOException)

@@ -160,6 +160,69 @@ public sealed class WorkflowTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task History_range_saves_as_a_workflow_and_runs_are_counted()
+    {
+        var (s, l) = await Start();
+        JsonObject Act(JsonObject extra)
+        {
+            extra["sessionId"] = s;
+            extra["leaseId"] = l;
+            extra["hwnd"] = 10;
+            return extra;
+        }
+
+        await Ok("key", Act(new JsonObject { ["key"] = "escape" })); // a wrong turn, left out of the range
+        await Ok("set_text", Act(new JsonObject { ["nodeId"] = "n1", ["text"] = "Acme" }));
+        await Ok("key", Act(new JsonObject { ["key"] = "enter" }));
+        var history = (await Ok("workflow_history", new JsonObject { ["sessionId"] = s }))["steps"]!.AsArray();
+        Assert.Equal([1, 2, 3], history.Select(h => (int)h!["step"]!));
+        Assert.Equal("text1", (string?)history[1]!["param"]);
+        Assert.DoesNotContain("Acme", history.ToJsonString(), StringComparison.Ordinal);
+
+        var saved = await Ok("workflow_save", new JsonObject
+        {
+            ["sessionId"] = s, ["name"] = "enter-customer", ["description"] = "Type a customer and confirm",
+            ["fromStep"] = 2, ["toStep"] = 3, ["params"] = new JsonObject { ["text1"] = "customer" },
+        });
+        Assert.Equal(2, (int?)saved["steps"]);
+        Assert.DoesNotContain("Acme", File.ReadAllText((string)saved["path"]!), StringComparison.Ordinal);
+        await Fail(ErrorCodes.InvalidArgument, "workflow_save", new JsonObject
+        {
+            ["sessionId"] = s, ["name"] = "x", ["description"] = "d", ["fromStep"] = 50, ["toStep"] = 60,
+        });
+
+        _backend.Calls.Clear();
+        await Ok("workflow_run", new JsonObject { ["sessionId"] = s, ["leaseId"] = l, ["name"] = "enter-customer", ["params"] = new JsonObject { ["customer"] = "B" } });
+        Assert.Equal(["settext:n1", "key:enter"], _backend.Calls.Where(c => !c.StartsWith("releaseAll", StringComparison.Ordinal)));
+        _backend.Windows[s].Clear();
+        await Fail(ErrorCodes.WorkflowStepFailed, "workflow_run", new JsonObject
+        {
+            ["sessionId"] = s, ["leaseId"] = l, ["name"] = "enter-customer", ["params"] = new JsonObject { ["customer"] = "B" }, ["stepTimeoutMs"] = 0,
+        });
+        var entry = (await Ok("workflow_list", []))["workflows"]!.AsArray().Single()!;
+        Assert.Equal(2, (int?)entry["runs"]);
+        Assert.Equal(1, (int?)entry["failures"]);
+        Assert.StartsWith("failed at step 1", (string?)entry["lastResult"], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task History_keeps_the_last_200_steps_and_can_be_turned_off()
+    {
+        var (s, l) = await Start();
+        for (var i = 0; i < 205; i++)
+        {
+            await Ok("key", new JsonObject { ["sessionId"] = s, ["leaseId"] = l, ["hwnd"] = 10, ["key"] = "a" });
+        }
+
+        var steps = (await Ok("workflow_history", new JsonObject { ["sessionId"] = s, ["last"] = 200 }))["steps"]!.AsArray();
+        Assert.Equal(200, steps.Count);
+        Assert.Equal(6, (int?)steps[0]!["step"]);
+
+        var off = (string)(await Ok("session_start", new JsonObject { ["history"] = false }))["sessionId"]!;
+        await Fail(ErrorCodes.InvalidArgument, "workflow_history", new JsonObject { ["sessionId"] = off });
+    }
+
+    [Fact]
     public async Task Bad_names_unknown_workflows_and_empty_recordings_are_rejected()
     {
         var (s, _) = await Start();

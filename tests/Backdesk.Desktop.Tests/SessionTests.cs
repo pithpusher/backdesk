@@ -29,7 +29,7 @@ public sealed class SessionTests(DaemonFixture f)
         Assert.Equal("session_not_found", (string?)JsonNode.Parse(stdout)!["code"]);
         (exit, stdout) = await f.RunCli("ops");
         Assert.Equal(0, exit);
-        Assert.Equal(32, JsonNode.Parse(stdout)!["operations"]!.AsArray().Count);
+        Assert.Equal(34, JsonNode.Parse(stdout)!["operations"]!.AsArray().Count);
     }
 
     [Fact]

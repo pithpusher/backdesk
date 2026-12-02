@@ -11,7 +11,7 @@ public sealed class ContractTests
         "lease_acquire", "lease_release", "app_launch", "window_list", "observe", "click", "double_click", "type_text",
         "key", "scroll", "drag", "invoke", "set_text", "wait_for", "recover_report",
         "handoff_request", "handback", "handoff_decline", "takeover", "takeover_end",
-        "workflow_record_start", "workflow_record_stop", "workflow_list", "workflow_delete", "workflow_run",
+        "workflow_record_start", "workflow_record_stop", "workflow_list", "workflow_delete", "workflow_run", "workflow_history", "workflow_save",
     ];
 
     private static readonly string[] SchemaTypes = ["string", "integer", "number", "boolean", "object", "array"];

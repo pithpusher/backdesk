@@ -26,6 +26,11 @@ public sealed record SessionSpec
     public IReadOnlyList<string> WritableFolders { get; init; } = [];
     public bool SaveCaptures { get; init; }
     public bool LogText { get; init; }
+
+    /// <summary>Keep the last <see cref="HistorySteps"/> actions in memory so workflow_save can save some of them as a workflow.</summary>
+    public bool History { get; init; } = true;
+
+    public const int HistorySteps = 200;
     public int IdleSeconds { get; init; } = 15;
     public int TtlSeconds { get; init; } = 300;
     public int ObservationTtlSeconds { get; init; } = 30;

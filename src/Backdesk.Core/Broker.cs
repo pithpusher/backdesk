@@ -28,6 +28,10 @@ internal sealed class SessionRecord(SessionHandle handle, SessionSpec spec, Date
     /// <summary>Set between workflow_record_start and workflow_record_stop.</summary>
     public WorkflowRecording? Recording { get; set; }
 
+    /// <summary>The session's last actions (in memory only), when the spec keeps history.</summary>
+    public WorkflowRecording? History { get; } =
+        spec.History ? new WorkflowRecording("history", null, createdAt, SessionSpec.HistorySteps) : null;
+
     /// <summary>The last <see cref="RecentMax"/> receipt summaries, oldest first (in memory only; for the viewer).</summary>
     public List<JsonObject> Recent { get; } = [];
 
@@ -108,11 +112,11 @@ public sealed class Broker : IAsyncDisposable
             }
 
             var ctx = new OpContext(connectionId);
-            var (rec, step) = await DescribeForRecordingAsync(op, normalized, ct);
+            var (targets, step) = await DescribeForRecordingAsync(op, normalized, ct);
             var result = await RunOpAsync(ctx, op, normalized, ct);
-            if (rec is not null && step is not null)
+            foreach (var rec in step is null ? [] : targets)
             {
-                Workflows.Commit(rec, op, normalized, step);
+                Workflows.Commit(rec, op, normalized, step!.DeepClone().AsObject());
             }
 
             return new JsonObject { ["ok"] = true, ["result"] = result };
@@ -145,30 +149,41 @@ public sealed class Broker : IAsyncDisposable
         return await def.Handler(ctx, args, ct);
     }
 
-    /// <summary>When the session is recording, describes the step before it runs. A step that cannot be described becomes a warning.</summary>
-    private async Task<(WorkflowRecording? Rec, JsonObject? Step)> DescribeForRecordingAsync(string op, JsonObject args, CancellationToken ct)
+    /// <summary>
+    /// When the session is recording or keeps history, describes the step before it runs. A step that cannot be described
+    /// is kept as an "unrecorded" step, so a workflow saved across it fails there instead of silently skipping it.
+    /// </summary>
+    private async Task<(List<WorkflowRecording> Targets, JsonObject? Step)> DescribeForRecordingAsync(string op, JsonObject args, CancellationToken ct)
     {
-        if (!Workflows.Recordable.Contains(op) || Json.Str(args, "sessionId") is not { } id
-            || !Sessions.TryGetValue(id, out var s) || s.Recording is not { } rec)
+        if (!Workflows.Recordable.Contains(op) || Json.Str(args, "sessionId") is not { } id || !Sessions.TryGetValue(id, out var s))
         {
-            return (null, null);
+            return ([], null);
+        }
+
+        List<WorkflowRecording> targets = [.. new[] { s.Recording, s.History }.OfType<WorkflowRecording>()];
+        if (targets.Count == 0)
+        {
+            return ([], null);
         }
 
         try
         {
-            return (rec, await Workflows.DescribeAsync(this, s, op, args, ct));
+            return (targets, await Workflows.DescribeAsync(this, s, op, args, ct));
         }
 #pragma warning disable CA1031 // recording must never stop the action itself
         catch (Exception e) when (e is not OperationCanceledException)
 #pragma warning restore CA1031
         {
-            // the action itself still runs and reports its own error; the saved workflow will lack this step
-            lock (rec.Warnings)
+            // the action itself still runs and reports its own error
+            if (s.Recording is { } rec)
             {
-                rec.Warnings.Add($"{op} after step {rec.Steps.Count} was not recorded: {e.Message}");
+                lock (rec.Warnings)
+                {
+                    rec.Warnings.Add($"{op} after step {rec.LastStep} could not be recorded: {e.Message}");
+                }
             }
 
-            return (null, null);
+            return (targets, new JsonObject { ["op"] = Workflows.Unrecorded, ["original"] = op, ["reason"] = e.Message });
         }
     }
 

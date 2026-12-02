@@ -4,8 +4,11 @@ using System.Text.RegularExpressions;
 
 namespace Backdesk.Core;
 
-/// <summary>A recording in progress. Typed text stays in memory here and reaches disk only for steps saved as literals.</summary>
-internal sealed class WorkflowRecording(string name, string? description, DateTimeOffset startedAt)
+/// <summary>
+/// A recording in progress, or a session's rolling history (when <see cref="Limit"/> is set, the oldest steps drop off).
+/// Typed text stays in memory here and reaches disk only for steps saved as literals.
+/// </summary>
+internal sealed class WorkflowRecording(string name, string? description, DateTimeOffset startedAt, int? limit = null)
 {
     public string Name { get; } = name;
 
@@ -13,12 +16,19 @@ internal sealed class WorkflowRecording(string name, string? description, DateTi
 
     public DateTimeOffset StartedAt { get; } = startedAt;
 
+    public int? Limit { get; } = limit;
+
+    /// <summary>Each step carries "step": its number in this recording, counting from 1 and never reused.</summary>
     public List<JsonObject> Steps { get; } = [];
 
     /// <summary>Placeholder (text1, text2, ...) to the text that was typed.</summary>
     public Dictionary<string, string> Texts { get; } = [];
 
     public List<string> Warnings { get; } = [];
+
+    public int LastStep { get; set; }
+
+    public int LastText { get; set; }
 }
 
 /// <summary>
@@ -29,6 +39,9 @@ internal sealed class WorkflowRecording(string name, string? description, DateTi
 internal static partial class Workflows
 {
     public const int Version = 1;
+
+    /// <summary>A step whose action ran but could not be described; replay stops there.</summary>
+    public const string Unrecorded = "unrecorded";
 
     /// <summary>Operations a recording captures.</summary>
     public static readonly HashSet<string> Recordable =
@@ -140,12 +153,22 @@ internal static partial class Workflows
         {
             if (op is "type_text" or "set_text")
             {
-                var placeholder = "text" + (rec.Texts.Count + 1).ToString(CultureInfo.InvariantCulture);
+                var placeholder = "text" + (++rec.LastText).ToString(CultureInfo.InvariantCulture);
                 rec.Texts[placeholder] = Json.RequireStr(a, "text");
                 step["param"] = placeholder;
             }
 
+            step["step"] = ++rec.LastStep;
             rec.Steps.Add(step);
+            while (rec.Limit is { } max && rec.Steps.Count > max)
+            {
+                if (Json.Str(rec.Steps[0], "param") is { } gone)
+                {
+                    rec.Texts.Remove(gone);
+                }
+
+                rec.Steps.RemoveAt(0);
+            }
         }
     }
 
@@ -170,6 +193,7 @@ internal static partial class Workflows
         foreach (var step in rec.Steps)
         {
             var copy = step.DeepClone().AsObject();
+            copy.Remove("step");
             if (Json.Str(copy, "param") is { } placeholder)
             {
                 if (literals.Contains(placeholder))
@@ -204,6 +228,62 @@ internal static partial class Workflows
             ["name"] = rec.Name, ["path"] = file, ["steps"] = steps.Count, ["params"] = doc["params"]!.DeepClone(),
             ["warnings"] = new JsonArray([.. rec.Warnings.Select(w => (JsonNode)w)]),
         };
+    }
+
+    /// <summary>
+    /// Saves steps fromStep..toStep of a session's history as a workflow. Placeholders are renumbered text1.. in the new
+    /// workflow; params and literals may name them by their history names (as workflow_history shows them) or the new ones.
+    /// </summary>
+    public static JsonObject SaveRange(Broker b, WorkflowRecording history, string name, string? description, int from, int to,
+        JsonObject? rename, IReadOnlyList<string> literals)
+    {
+        var rec = new WorkflowRecording(RequireName(name), description, b.Clock.UtcNow);
+        var map = new Dictionary<string, string>();
+        lock (history.Warnings)
+        {
+            var slice = history.Steps.Where(s => Json.Int(s, "step", 0) >= from && Json.Int(s, "step", 0) <= to).ToList();
+            if (slice.Count == 0)
+            {
+                var first = history.Steps.Count == 0 ? 0 : Json.Int(history.Steps[0], "step", 0);
+                throw new BackdeskException(ErrorCodes.InvalidArgument,
+                    $"No history steps in {from}..{to} (the history holds steps {first}..{history.LastStep}).");
+            }
+
+            foreach (var step in slice)
+            {
+                var copy = step.DeepClone().AsObject();
+                if (Json.Str(copy, "param") is { } old)
+                {
+                    var fresh = "text" + (++rec.LastText).ToString(CultureInfo.InvariantCulture);
+                    map[old] = fresh;
+                    rec.Texts[fresh] = history.Texts[old];
+                    copy["param"] = fresh;
+                }
+
+                rec.Steps.Add(copy);
+            }
+        }
+
+        string Fresh(string key) => map.GetValueOrDefault(key, key);
+        JsonObject? renamed = rename is null ? null : new JsonObject(rename.Select(kv => KeyValuePair.Create(Fresh(kv.Key), kv.Value?.DeepClone())));
+        return Save(b, rec, renamed, [.. literals.Select(Fresh)]);
+    }
+
+    /// <summary>The history without typed text: step number, op, where it acted, and its text placeholder.</summary>
+    public static JsonArray Summarize(WorkflowRecording history, int last)
+    {
+        lock (history.Warnings)
+        {
+            return [.. history.Steps.TakeLast(Math.Max(1, last)).Select(s => (JsonNode)new JsonObject
+            {
+                ["step"] = Json.Int(s, "step", 0), ["op"] = Json.Str(s, "op"),
+                ["window"] = s["window"]?["title"]?.DeepClone(),
+                ["control"] = (s["control"] ?? s["at"]?["control"] ?? s["from"]?["control"]) is JsonObject c
+                    ? $"{Json.Str(c, "role")} {Json.Str(c, "name")}".Trim() : null,
+                ["key"] = s["key"]?.DeepClone(), ["path"] = s["path"] is { } p ? Path.GetFileName((string?)p) : null,
+                ["param"] = s["param"]?.DeepClone(),
+            })];
+        }
     }
 
     private static WindowRef RequireListed(IReadOnlyList<WindowRef> windows, long hwnd) =>
@@ -282,7 +362,8 @@ internal static partial class Workflows
     public static async Task<JsonNode> RunAsync(Broker b, OpContext ctx, JsonObject a, CancellationToken ct)
     {
         var s = b.GetSession(a);
-        var doc = Load(b, Json.RequireStr(a, "name"));
+        var name = Json.RequireStr(a, "name");
+        var doc = Load(b, name);
         var values = a["params"] as JsonObject ?? [];
         var missing = (doc["params"] as JsonArray ?? []).Select(p => p?.ToString() ?? "").Where(p => Json.Str(values, p) is null).ToList();
         if (missing.Count > 0)
@@ -318,6 +399,7 @@ internal static partial class Workflows
             catch (BackdeskException e)
             {
                 var cause = e.Error;
+                RecordRun(b, name, doc, $"failed at step {i + 1} ({op}): {cause.Code}");
                 throw new BackdeskException(ErrorCodes.WorkflowStepFailed, $"Step {i + 1} of {steps.Count} ({op}) failed: {cause.Message}", new JsonObject
                 {
                     ["completed"] = i, ["total"] = steps.Count, ["failedStep"] = i + 1, ["op"] = op, ["cause"] = cause.ToJson(), ["done"] = done,
@@ -327,7 +409,25 @@ internal static partial class Workflows
             done.Add(new JsonObject { ["step"] = i + 1, ["op"] = op, ["ms"] = (long)(b.Clock.UtcNow - started).TotalMilliseconds });
         }
 
+        RecordRun(b, name, doc, "ok");
         return new JsonObject { ["name"] = doc["name"]?.DeepClone(), ["completed"] = steps.Count, ["total"] = steps.Count, ["steps"] = done };
+    }
+
+    /// <summary>Counts runs and failures in the workflow file, so stale or broken workflows show up in workflow_list.</summary>
+    private static void RecordRun(Broker b, string name, JsonObject doc, string result)
+    {
+        doc["runs"] = Json.Int(doc, "runs", 0) + 1;
+        doc["failures"] = Json.Int(doc, "failures", 0) + (result == "ok" ? 0 : 1);
+        doc["lastRunAt"] = b.Clock.UtcNow;
+        doc["lastResult"] = result;
+        try
+        {
+            File.WriteAllText(FileOf(b, name), doc.ToJsonString(Json.Pretty));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or BackdeskException)
+        {
+            // the counts are a convenience; a run never fails because they could not be written
+        }
     }
 
     private static BackdeskException Malformed() =>
@@ -345,6 +445,12 @@ internal static partial class Workflows
             }
 
             return launch;
+        }
+
+        if (op == Unrecorded)
+        {
+            throw new BackdeskException(ErrorCodes.InvalidArgument,
+                $"This {Json.Str(step, "original")} step could not be recorded ({Json.Str(step, "reason")}); do it by hand, then record the workflow again.");
         }
 
         if (op is null || !Recordable.Contains(op) || step["window"] is not JsonObject winLoc)

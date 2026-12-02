@@ -27,6 +27,8 @@ internal static class SessionOps
                 Schema.Enum("accessibility", "Control tree provider: auto (UI Automation when it works, else Win32) or win32.", "auto", "win32"),
                 Schema.Enum("desktop", "Where apps run: visible (default: on your desktop, outlined in green, driven without your mouse or keyboard) " +
                     "or hidden (a separate desktop you never see).", "visible", "hidden"),
+                Bool("history", "Keep the last 200 actions in memory for workflow_history and workflow_save (default true). " +
+                    "Each action then reads the window's control tree first."),
             ]),
             async (_, a, ct) => Json.ToNode(await Start(b, a, ct))!));
         t.Add(new("session_list", "List sessions on this machine.", Object([]), async (_, _, ct) =>
@@ -150,6 +152,7 @@ internal static class SessionOps
             SettleMs = Math.Clamp(Json.Int(a, "settleMs", 150), 0, 5000),
             Accessibility = Json.Str(a, "accessibility") ?? "auto",
             Desktop = Json.Str(a, "desktop") ?? SessionSpec.VisibleDesktop,
+            History = Json.Bool(a, "history", true),
         };
         var id = "s_" + Guid.NewGuid().ToString("N")[..12];
         var handle = await b.Backend.Sessions.StartAsync(id, spec, ct);

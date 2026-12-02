@@ -15,8 +15,8 @@
 - Starts apps on your desktop (the default) or on a hidden Win32 desktop, and drives them with window messages and UI Automation, never your cursor or keyboard.
 - Outlines every agent window with a green inner glow and shows a green agent pointer at each click. Your own windows still cover them as usual.
 - Refuses input to an agent window while you are using it, so your typing and the agent's never mix. Switch away and the agent can continue.
-- Gives an MCP client 28 tools: sessions, leases, app launch, window list, observe (screenshot plus UI tree), wait, click, type, keys, scroll, drag, invoke, set text and saved workflows.
-- Records what an agent does as a named workflow and replays it later with new values, without screenshots: each step finds its window and control again, so a moved or resized window still works.
+- Gives an MCP client 30 tools: sessions, leases, app launch, window list, observe (screenshot plus UI tree), wait, click, type, keys, scroll, drag, invoke, set text and saved workflows.
+- Keeps each session's recent actions in memory, so an agent can save the part that did a task as a named workflow after it worked, and replay it later with new values, without screenshots. Each step finds its window and control again, so a moved or resized window still works.
 - Checks before every input that the target window is on the agent desktop, and returns a receipt of what it sent and what changed.
 - Lets you watch live with `backdesk view`, and take over the agent desktop when it needs you.
 
