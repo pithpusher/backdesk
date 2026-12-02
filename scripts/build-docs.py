@@ -264,7 +264,7 @@ def page_html(slug, title, desc, body, prefix="", canonical=None, noindex=False)
             f'<nav aria-label="Documentation"><ul>{nav}</ul></nav></div></header>\n'
             f'{hero}<main id="main">\n{body}\n</main>\n'
             f'<footer><div class="in"><p class="label">Prerelease</p>'
-            f'<p>backdesk 0.3.0, prerelease. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. '
+            f'<p>backdesk 0.4.0, prerelease. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. '
             f'See <a href="{prefix}limitations.html">limitations</a>.</p></div></footer>\n</body>\n</html>\n')
 
 
@@ -299,7 +299,7 @@ def build():
     links = "".join(f"- [{label}]({BASE_URL}{s}.txt): {desc}\n" for s, label, _, desc in PAGES)
     (OUT / "llms.txt").write_text(
         "# backdesk\n\n> " + PAGES[0][3] + "\n\n"
-        "Version 0.3.0, prerelease. Install: irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1 | iex. Tested on one Windows 11 Home machine. Source: https://github.com/pithpusher/backdesk\n\n"
+        "Version 0.4.0, prerelease. Install: irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1 | iex. Tested on one Windows 11 Home machine. Source: https://github.com/pithpusher/backdesk\n\n"
         "## Docs\n\n" + links, encoding="utf-8")
 
 

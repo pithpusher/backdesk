@@ -4,6 +4,8 @@ All notable changes are listed here. The format follows Keep a Changelog. Versio
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-02
+
 ### Added
 
 - Action history: each session keeps its last 200 actions in memory (on by default; `session_start` `history: false` turns it off). `workflow_history` lists them without typed text, and `workflow_save` saves a step range as a workflow after the task worked, so wrong turns stay out.

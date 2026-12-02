@@ -8,7 +8,7 @@
 
 *`backdesk view` shows what the agent is doing, on your desktop or its hidden one. You can pause it, take over a hidden session, or stop the session.*
 
-**Status: version 0.3.0, a prerelease.** Everything here was tested on one Windows 11 Home machine (26H2, build 10.0.26300.9974). The MCP protocol was exercised with the official MCP C# SDK client and with Codex CLI 0.172.0. Runs from the real Claude clients are pending.
+**Status: version 0.4.0, a prerelease.** Everything here was tested on one Windows 11 Home machine (26H2, build 10.0.26300.9974). The MCP protocol was exercised with the official MCP C# SDK client and with Codex CLI 0.172.0. Runs from the real Claude clients are pending.
 
 ## What It Does
 
