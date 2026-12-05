@@ -8,6 +8,7 @@ Markdown subset: # ## ### headings, paragraphs, "- " and "1. " lists (no nesting
 [text](url) links, `code`, **bold**.
 """
 import html
+import json
 import re
 import sys
 from html.parser import HTMLParser
@@ -15,6 +16,8 @@ from pathlib import Path
 
 # Public address (GitHub Pages project site). Canonical links, sitemap.xml, llms.txt and robots.txt use it.
 BASE_URL = "https://pithpusher.github.io/backdesk/"
+REPO_URL = "https://github.com/pithpusher/backdesk"
+VERSION = "0.4.0"
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "docs" / "pages"
@@ -22,8 +25,8 @@ OUT = ROOT / "docs" / "site"
 
 # slug, nav label, <title> text, meta description (unique per page)
 PAGES = [
-    ("index", "Home", "backdesk: A Virtual Mouse and Keyboard for AI Agents on Windows",
-     "backdesk lets an MCP client such as Codex or Claude Code operate Windows desktop apps on your desktop with its own virtual mouse and keyboard, while you keep using yours."),
+    ("index", "Home", "backdesk: Windows MCP Server for AI Agent Computer Use",
+     "Open-source Windows MCP server: Codex, Claude Code, and other agents run desktop apps with their own virtual mouse and keyboard while you keep yours."),
     ("install", "Install", "Install backdesk and Run backdesk Doctor on Windows",
      "Download or build backdesk, run backdesk doctor to check the machine, and run a first session from the command line."),
     ("codex-setup", "Codex Setup", "Use Codex With a Background Windows Desktop Over MCP",
@@ -227,10 +230,46 @@ def render(md):
     return "\n".join(out)
 
 
+def page_url(slug):
+    # The home page's address is the folder, the URL people share; index.html is the same file.
+    return BASE_URL if slug == "index" else f"{BASE_URL}{slug}.html"
+
+
+def link(prefix, slug):
+    return (prefix or "./") if slug == "index" else f"{prefix}{slug}.html"
+
+
+def jsonld(slug, title, desc):
+    site, app = BASE_URL + "#website", BASE_URL + "#software"
+    if slug == "index":
+        lic = "https://www.apache.org/licenses/LICENSE-2.0"
+        graph = [
+            {"@type": "WebSite", "@id": site, "url": BASE_URL, "name": "backdesk", "description": desc, "inLanguage": "en"},
+            {"@type": "SoftwareApplication", "@id": app, "name": "backdesk", "url": BASE_URL, "description": desc,
+             "applicationCategory": "DeveloperApplication", "operatingSystem": "Windows 11", "softwareVersion": VERSION,
+             "license": lic, "installUrl": page_url("install"), "sameAs": REPO_URL},
+            {"@type": "SoftwareSourceCode", "@id": BASE_URL + "#source", "name": "backdesk", "codeRepository": REPO_URL,
+             "programmingLanguage": "C#", "runtimePlatform": ".NET", "license": lic, "targetProduct": {"@id": app}},
+            {"@type": "WebPage", "@id": BASE_URL + "#webpage", "url": BASE_URL, "name": title,
+             "isPartOf": {"@id": site}, "about": {"@id": app}},
+        ]
+    else:
+        label = next(lbl for s, lbl, _, _ in PAGES if s == slug)
+        graph = [
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE_URL},
+                {"@type": "ListItem", "position": 2, "name": label, "item": page_url(slug)}]},
+            {"@type": "TechArticle", "headline": title, "description": desc, "url": page_url(slug),
+             "mainEntityOfPage": page_url(slug), "inLanguage": "en", "isPartOf": {"@id": site}, "about": {"@id": app}},
+        ]
+    data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("<", "\\u003c")
+    return f'<script type="application/ld+json">{data}</script>'
+
+
 def page_html(slug, title, desc, body, prefix="", canonical=None, noindex=False):
     cur = ' aria-current="page"'
     nav = "".join(
-        f'<li><a href="{prefix}{s}.html"{cur if s == slug else ""}>{esc(label)}</a></li>'
+        f'<li><a href="{link(prefix, s)}"{cur if s == slug else ""}>{esc(label)}</a></li>'
         for s, label, _, _ in PAGES)
     head = [
         '<meta charset="utf-8">',
@@ -246,7 +285,8 @@ def page_html(slug, title, desc, body, prefix="", canonical=None, noindex=False)
         '<meta property="og:type" content="website">',
     ]
     if canonical:
-        head += [f'<link rel="canonical" href="{canonical}">', f'<meta property="og:url" content="{canonical}">']
+        head += [f'<link rel="canonical" href="{canonical}">', f'<meta property="og:url" content="{canonical}">',
+                 f'<link rel="alternate" type="text/plain" href="{slug}.txt">', jsonld(slug, title, desc)]
     if noindex:
         head.append('<meta name="robots" content="noindex">')
     head.append(f'<link rel="stylesheet" href="{prefix}style.css">')
@@ -260,11 +300,11 @@ def page_html(slug, title, desc, body, prefix="", canonical=None, noindex=False)
                 f'<a class="btn glass" href="{prefix}limitations.html">Read the limitations</a></div></div></section>\n')
     return (f'<!doctype html>\n<html lang="en">\n<head>\n{chr(10).join(head)}\n</head>\n<body>\n'
             f'<a class="skip" href="#main">Skip to content</a>\n'
-            f'<header><div class="capsule"><a class="brand" href="{prefix}index.html">{MARK}<span>backdesk</span></a>\n'
+            f'<header><div class="capsule"><a class="brand" href="{link(prefix, 'index')}">{MARK}<span>backdesk</span></a>\n'
             f'<nav aria-label="Documentation"><ul>{nav}</ul></nav></div></header>\n'
             f'{hero}<main id="main">\n{body}\n</main>\n'
             f'<footer><div class="in"><p class="label">Prerelease</p>'
-            f'<p>backdesk 0.4.0, prerelease. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. '
+            f'<p>backdesk {VERSION}, prerelease. Licensed under Apache-2.0. Tested on one Windows 11 Home machine. '
             f'See <a href="{prefix}limitations.html">limitations</a>.</p></div></footer>\n</body>\n</html>\n')
 
 
@@ -279,13 +319,13 @@ def build():
     (OUT / "style.css").write_text(CSS, encoding="utf-8")
     for slug, _, title, desc in PAGES:
         md = (SRC / f"{slug}.md").read_text(encoding="utf-8")
-        url = BASE_URL + f"{slug}.html"
+        url = page_url(slug)
         (OUT / f"{slug}.html").write_text(page_html(slug, title, desc, render(md), canonical=url), encoding="utf-8")
         (OUT / f"{slug}.txt").write_text(plain(md, url), encoding="utf-8")
-    body = render("# Page not found\n\nThis page does not exist. Start from the [home page](" + BASE_URL + "index.html) or use the links above.")
+    body = render("# Page not found\n\nThis page does not exist. Start from the [home page](" + BASE_URL + ") or use the links above.")
     (OUT / "404.html").write_text(page_html("", "Page not found | backdesk", "The page was not found.", body,
                                             prefix=BASE_URL, noindex=True), encoding="utf-8")
-    urls = "".join(f"  <url><loc>{BASE_URL}{s}.html</loc></url>\n" for s, *_ in PAGES)
+    urls = "".join(f"  <url><loc>{page_url(s)}</loc></url>\n" for s, *_ in PAGES)
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                                      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n", encoding="utf-8")
     (OUT / "robots.txt").write_text(
@@ -299,7 +339,7 @@ def build():
     links = "".join(f"- [{label}]({BASE_URL}{s}.txt): {desc}\n" for s, label, _, desc in PAGES)
     (OUT / "llms.txt").write_text(
         "# backdesk\n\n> " + PAGES[0][3] + "\n\n"
-        "Version 0.4.0, prerelease. Install: irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1 | iex. Tested on one Windows 11 Home machine. Source: https://github.com/pithpusher/backdesk\n\n"
+        f"Version {VERSION}, prerelease. Install: irm https://raw.githubusercontent.com/pithpusher/backdesk/main/scripts/install.ps1 | iex. Tested on one Windows 11 Home machine. Source: https://github.com/pithpusher/backdesk\n\n"
         "## Docs\n\n" + links, encoding="utf-8")
 
 
@@ -314,9 +354,16 @@ class Probe(HTMLParser):
         self.hrefs = []
         self.ids = set()
         self.img_without_alt = 0
+        self.alternate = ""
+        self.in_ld = False
+        self.ld = ""
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == "script" and a.get("type") == "application/ld+json":
+            self.in_ld = True
+        if tag == "link" and a.get("rel") == "alternate" and a.get("type") == "text/plain":
+            self.alternate = a.get("href", "")
         if tag == "h1":
             self.h1 += 1
         if tag == "title":
@@ -335,10 +382,14 @@ class Probe(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "title":
             self.title = False
+        if tag == "script":
+            self.in_ld = False
 
     def handle_data(self, data):
         if self.title:
             self.title_text += data
+        if self.in_ld:
+            self.ld += data
 
 
 def check():
@@ -358,12 +409,18 @@ def check():
             errors.append(f"{name}: no title")
         if not p.desc.strip():
             errors.append(f"{name}: no meta description")
-        if not p.canonical.startswith(BASE_URL) or not p.canonical.endswith(name):
+        if p.canonical != page_url(name[:-len(".html")]):
             errors.append(f"{name}: bad canonical {p.canonical!r}")
         if p.img_without_alt:
             errors.append(f"{name}: img without alt")
         if not (OUT / name.replace(".html", ".txt")).exists():
             errors.append(f"{name}: no .txt twin")
+        if p.alternate != name.replace(".html", ".txt"):
+            errors.append(f"{name}: text/plain alternate link is {p.alternate!r}")
+        try:
+            json.loads(p.ld)["@graph"]
+        except (ValueError, KeyError, TypeError):
+            errors.append(f"{name}: missing or invalid JSON-LD")
         for h in p.hrefs:
             if re.match(r"(https?:|mailto:)", h):
                 continue

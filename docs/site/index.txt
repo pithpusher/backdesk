@@ -1,4 +1,4 @@
-https://pithpusher.github.io/backdesk/index.html
+https://pithpusher.github.io/backdesk/
 
 # backdesk: Let an AI Agent Use Windows Apps With Its Own Mouse and Keyboard
 
